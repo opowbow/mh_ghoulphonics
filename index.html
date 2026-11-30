@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#07020e" />
+  <title>Monster High GhoulPhonics! Haunted 10-Level Phonic Spelling &amp; Stories</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Compelling Scary Haunted Monster High Home Page (Runs on every app open & when Logo is clicked!) -->
+  <div id="welcome-overlay" class="welcome-overlay">
+    <!-- Full-Sky Lightning Flash Layer -->
+    <div id="sky-lightning-flash" class="sky-lightning-flash" aria-hidden="true"></div>
+
+    <!-- Stormy Sound Toggle / Status Pill on Home Page -->
+    <button id="home-storm-sound-btn" type="button" class="home-storm-sound-btn" title="Toggle Ominous Storm &amp; Thunder Sound">
+      🌩️ Ominous Storm Sound: ON
+    </button>
+
+    <div class="welcome-card haunted-home-card">
+      <!-- Scary Gothic Monster High Building Outline + Forked Lightning + Swinging Castle Doors -->
+      <div id="haunted-mansion-stage" class="haunted-mansion-stage" aria-hidden="true">
+        <svg id="haunted-mansion-svg" class="haunted-mansion-svg" viewBox="0 0 760 250" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="moonGlow" cx="50%" cy="42%" r="50%">
+              <stop offset="0%" stop-color="#f5d0fe" stop-opacity="0.95" />
+              <stop offset="45%" stop-color="#c084fc" stop-opacity="0.55" />
+              <stop offset="100%" stop-color="#3b0764" stop-opacity="0" />
+            </radialGradient>
+            <linearGradient id="skyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#05010a" />
+              <stop offset="55%" stop-color="#1b0636" />
+              <stop offset="100%" stop-color="#090212" />
+            </linearGradient>
+            <linearGradient id="doorPortalGlow" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#fde047" />
+              <stop offset="50%" stop-color="#d946ef" />
+              <stop offset="100%" stop-color="#581c87" />
+            </linearGradient>
+          </defs>
+
+          <!-- Night Storm Sky -->
+          <rect x="0" y="0" width="760" height="250" fill="url(#skyGrad)" />
+
+          <!-- Eerie Blood-Violet Full Moon -->
+          <circle cx="380" cy="86" r="88" fill="url(#moonGlow)" />
+          <circle cx="380" cy="86" r="44" fill="#f3e8ff" opacity="0.88" />
+          <circle cx="366" cy="76" r="8" fill="#d8b4fe" opacity="0.45" />
+          <circle cx="395" cy="96" r="11" fill="#d8b4fe" opacity="0.38" />
+
+          <!-- Drifting Storm Clouds -->
+          <g class="storm-clouds" opacity="0.65" fill="#120422">
+            <ellipse cx="150" cy="48" rx="110" ry="22" />
+            <ellipse cx="610" cy="42" rx="125" ry="24" />
+            <ellipse cx="390" cy="30" rx="140" ry="18" />
+          </g>
+
+          <!-- Animated Jagged Forked Lightning Bolts -->
+          <g id="svg-lightning-bolts" class="svg-lightning-bolts">
+            <polyline
+              points="145,0 122,48 154,54 112,116 138,120 96,188"
+              fill="none"
+              stroke="#fef08a"
+              stroke-width="4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <polyline
+              points="122,48 92,84 104,92 78,128"
+              fill="none"
+              stroke="#f5d0fe"
+              stroke-width="2.4"
+              stroke-linecap="round"
+            />
+            <polyline
+              points="618,0 590,44 622,52 578,112 604,118 566,182"
+              fill="none"
+              stroke="#fef08a"
+              stroke-width="4.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <polyline
+              points="590,44 636,78 624,88 652,124"
+              fill="none"
+              stroke="#f5d0fe"
+              stroke-width="2.4"
+              stroke-linecap="round"
+            />
+          </g>
+
+          <!-- Distant Crooked Dead Trees & Cemetery Hills -->
+          <path d="M0,224 Q140,192 280,222 T560,220 T760,224 L760,250 L0,250 Z" fill="#07020e" />
+          <path d="M58,225 L62,174 L42,152 M62,184 L82,164 M60,194 L38,180" stroke="#1f0938" stroke-width="4" fill="none" stroke-linecap="round" />
+          <path d="M698,225 L694,170 L716,148 M694,182 L674,162 M696,194 L720,178" stroke="#1f0938" stroke-width="4" fill="none" stroke-linecap="round" />
+
+          <!-- Scary Gothic Monster High Haunted Building Silhouette & Glowing Purple Outline -->
+          <g class="scary-building-silhouette">
+            <!-- Outer Left & Right Witch Spires -->
+            <polygon points="156,232 156,126 184,64 212,126 212,232" fill="#06020d" stroke="#a855f7" stroke-width="2.6" />
+            <polygon points="548,232 548,126 576,64 604,126 604,232" fill="#06020d" stroke="#a855f7" stroke-width="2.6" />
+
+            <!-- Flanking Haunted Wings & Battlements -->
+            <polygon points="208,232 208,112 254,54 300,112 300,232" fill="#080312" stroke="#c084fc" stroke-width="2.8" />
+            <polygon points="460,232 460,112 506,54 552,112 552,232" fill="#080312" stroke="#c084fc" stroke-width="2.8" />
+
+            <!-- Towering Central Belfry Keep & Crooked Gothic Roof -->
+            <polygon points="292,232 292,94 380,12 468,94 468,232" fill="#090314" stroke="#e879f9" stroke-width="3.2" />
+            <!-- Spire Finials & Gargoyle Horns -->
+            <line x1="380" y1="2" x2="380" y2="16" stroke="#f0abfc" stroke-width="3" />
+            <line x1="254" y1="42" x2="254" y2="56" stroke="#c084fc" stroke-width="2.5" />
+            <line x1="506" y1="42" x2="506" y2="56" stroke="#c084fc" stroke-width="2.5" />
+            <path d="M292,96 L268,84 L278,100 Z" fill="#090314" stroke="#c084fc" stroke-width="2" />
+            <path d="M468,96 L492,84 L482,100 Z" fill="#090314" stroke="#c084fc" stroke-width="2" />
+
+            <!-- Flickering Haunted Gothic Windows -->
+            <path class="haunted-window" d="M244,148 V124 A10,10 0 0,1 264,124 V148 Z" fill="#fde047" />
+            <path class="haunted-window delay-1" d="M496,148 V124 A10,10 0 0,1 516,124 V148 Z" fill="#fde047" />
+            <path class="haunted-window delay-2" d="M177,164 V144 A7,7 0 0,1 191,144 V164 Z" fill="#d946ef" />
+            <path class="haunted-window" d="M569,164 V144 A7,7 0 0,1 583,144 V164 Z" fill="#d946ef" />
+            <path class="haunted-window delay-1" d="M322,136 V112 A9,9 0 0,1 340,112 V136 Z" fill="#c084fc" />
+            <path class="haunted-window delay-2" d="M420,136 V112 A9,9 0 0,1 438,112 V136 Z" fill="#c084fc" />
+
+            <!-- Iconic Belfry Skullette Clock Window -->
+            <circle cx="380" cy="76" r="18" fill="#1e0836" stroke="#f0abfc" stroke-width="3" />
+            <circle cx="374" cy="75" r="3.2" fill="#fde047" />
+            <circle cx="386" cy="75" r="3.2" fill="#fde047" />
+            <path d="M380,62 C372,54 365,58 368,64 C372,67 377,65 380,62 Z" fill="#ec4899" />
+            <path d="M380,62 C388,54 395,58 392,64 C388,67 383,65 380,62 Z" fill="#a855f7" />
+
+            <!-- Glowing Interior Portal Behind the Grand Castle Doors -->
+            <path d="M350,232 V170 A30,30 0 0,1 410,170 V232 Z" fill="url(#doorPortalGlow)" />
+
+            <!-- Swinging Double Gothic Castle Doors (Creak Open on "Enter Monster High!") -->
+            <g class="castle-door-leaf castle-door-left">
+              <path d="M350,232 V170 A30,30 0 0,1 380,142 V232 Z" fill="#1a092e" stroke="#f0abfc" stroke-width="2.4" />
+              <circle cx="373" cy="192" r="3" fill="#fde047" />
+            </g>
+            <g class="castle-door-leaf castle-door-right">
+              <path d="M410,232 V170 A30,30 0 0,0 380,142 V232 Z" fill="#1a092e" stroke="#f0abfc" stroke-width="2.4" />
+              <circle cx="387" cy="192" r="3" fill="#fde047" />
+            </g>
+
+            <!-- Wrought-Iron Haunted Fence -->
+            <g stroke="#581c87" stroke-width="2.5">
+              <line x1="88" y1="232" x2="672" y2="232" />
+              <line x1="108" y1="212" x2="108" y2="234" /><line x1="128" y1="212" x2="128" y2="234" />
+              <line x1="632" y1="212" x2="632" y2="234" /><line x1="652" y1="212" x2="652" y2="234" />
+            </g>
+          </g>
+
+          <!-- Flying Vampire Bats -->
+          <g class="flying-bats" fill="#e879f9">
+            <path d="M220,44 Q228,34 236,44 Q244,34 252,44 Q242,42 236,49 Q230,42 220,44 Z" />
+            <path d="M510,36 Q516,28 522,36 Q528,28 534,36 Q526,35 522,40 Q518,35 510,36 Z" />
+          </g>
+        </svg>
+      </div>
+
+      <h1 class="welcome-title">Monster High GhoulPhonics!</h1>
+      <p class="welcome-subtitle">
+        Dare to step inside the haunted halls! <strong>Listen</strong> to each mystery word &amp; its phonic groups, fill the <strong>letter spaces</strong>, <strong>click your word</strong> to check, and conquer all <strong>10 Monster High Stories</strong>!
+      </p>
+
+      <!-- User Dropdown Selector + Resume Session + Link to Tasks Tab -->
+      <div class="welcome-user-box">
+        <label for="welcome-user-select" class="picker-label">👾 Select Your Ghoul User:</label>
+        <div class="user-dropdown-row">
+          <select id="welcome-user-select" class="ghoul-user-select" aria-label="Select Monster High Ghoul User">
+            <option value="chilli">🌶️🦇 Chilli Fang (Chilli) — Level 1</option>
+            <option value="bamboo">🎍👻 Bam-Boo! (Bamboo) — Level 1</option>
+            <option value="lotus">🪷🐍 Lotus de Nile (Lotus) — Level 1</option>
+            <option value="manfo">🥭⚡ Manghoul (Manfo) — Level 1</option>
+          </select>
+          <button id="welcome-resume-btn" type="button" class="resume-pill-btn" title="Resume this user at their saved level!">
+            ▶ Resume
+          </button>
+          <button id="welcome-open-tasks-btn" type="button" class="tasks-shortcut-btn" title="Open the Tasks tab to add users or custom words!">
+            📋 Tasks (Add User / Words)
+          </button>
+        </div>
+      </div>
+
+      <!-- 10 Progressive Complexity Levels Selector -->
+      <div class="welcome-level-box">
+        <span class="picker-label">🎓 Choose a Level (1–10):</span>
+        <div id="welcome-level-grid" class="welcome-level-grid-10" role="group" aria-label="Reading Complexity Level 1 to 10">
+          <button type="button" class="welcome-level-btn active" data-level="1">
+            <span class="lvl-btn-head">🦇 Lvl 1</span>
+            <span class="lvl-btn-name">Little Fangs</span>
+          </button>
+          <button type="button" class="welcome-level-btn" data-level="2">
+            <span class="lvl-btn-head">⚡ Lvl 2</span>
+            <span class="lvl-btn-name">Digraph Sparks</span>
+          </button>
+          <button type="button" class="welcome-level-btn" data-level="3">
+            <span class="lvl-btn-head">🌙 Lvl 3</span>
+            <span class="lvl-btn-name">Velvet Shadows</span>
+          </button>
+          <button type="button" class="welcome-level-btn" data-level="4">
+            <span class="lvl-btn-head">🐺 Lvl 4</span>
+            <span class="lvl-btn-name">Moon Howlers</span>
+          </button>
+          <button type="button" class="welcome-level-btn" data-level="5">
+            <span class="lvl-btn-head">🌊 Lvl 5</span>
+            <span class="lvl-btn-name">Scarrier Reef</span>
+          </button>
+          <button type="button" class="welcome-level-btn" data-level="6">
+            <span class="lvl-btn-head">👻 Lvl 6</span>
+            <span class="lvl-btn-name">Haunted Knights</span>
+          </button>
+          <button type="button" class="welcome-level-btn" data-level="7">
+            <span class="lvl-btn-head">💀 Lvl 7</span>
+            <span class="lvl-btn-name">Monster Crew</span>
+          </button>
+          <button type="button" class="welcome-level-btn" data-level="8">
+            <span class="lvl-btn-head">🧪 Lvl 8</span>
+            <span class="lvl-btn-name">Mad Science</span>
+          </button>
+          <button type="button" class="welcome-level-btn" data-level="9">
+            <span class="lvl-btn-head">🔮 Lvl 9</span>
+            <span class="lvl-btn-name">Catacombs Lore</span>
+          </button>
+          <button type="button" class="welcome-level-btn" data-level="10">
+            <span class="lvl-btn-head">👑 Lvl 10</span>
+            <span class="lvl-btn-name">Headmistress</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Pick Male or Female Reader Voice -->
+      <div class="welcome-voice-box">
+        <span class="picker-label">🗣️ Reader Voice:</span>
+        <div class="voice-toggle-group" role="group" aria-label="Reader Voice Gender">
+          <button type="button" class="voice-gender-btn active" data-voice-gender="female">
+            👩 Female Voice
+          </button>
+          <button type="button" class="voice-gender-btn" data-voice-gender="male">
+            👨 Male Voice
+          </button>
+        </div>
+      </div>
+
+      <button id="start-game-btn" class="big-play-btn" type="button">
+        <span class="play-icon">🚪</span> Enter Monster High!
+      </button>
+    </div>
+  </div>
+
+  <!-- Celebration Confetti Container -->
+  <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
+
+  <!-- Top Navigation: Clickable Logo (Saves Session & Returns to Home Page!), Tabs, Dropdown & Save -->
+  <header class="top-bar">
+    <div class="brand-and-tabs">
+      <button id="brand-home-logo-btn" type="button" class="brand-group brand-logo-btn" title="Save current session &amp; return to the Haunted Home Page">
+        <span class="mini-skullette" aria-hidden="true">💀</span>
+        <span class="brand-title">Monster High <span class="brand-accent">Spells</span></span>
+      </button>
+
+      <!-- Separate Navigation Tabs: Play vs Tasks -->
+      <div class="main-nav-tabs" role="tablist" aria-label="App Sections">
+        <button id="tab-play-btn" type="button" role="tab" aria-selected="true" class="nav-tab-btn active" data-main-tab="play">
+          🎮 Play
+        </button>
+        <button id="tab-tasks-btn" type="button" role="tab" aria-selected="false" class="nav-tab-btn" data-main-tab="tasks">
+          📋 Tasks
+        </button>
+      </div>
+
+      <!-- Users Dropdown List + Resume Option -->
+      <div class="header-user-controls">
+        <label for="top-user-select" class="sr-only">Active Monster High User</label>
+        <select id="top-user-select" class="ghoul-user-select compact-select" aria-label="Select User">
+          <option value="chilli">🌶️🦇 Chilli Fang (Lvl 1)</option>
+          <option value="bamboo">🎍👻 Bam-Boo! (Lvl 1)</option>
+          <option value="lotus">🪷🐍 Lotus de Nile (Lvl 1)</option>
+          <option value="manfo">🥭⚡ Manghoul (Lvl 1)</option>
+          <option value="__add_new__">➕ Add new user (Tasks tab)...</option>
+        </select>
+        <button id="top-resume-btn" type="button" class="resume-pill-btn compact-resume-btn" title="Resume selected user at their saved level!">
+          ▶ Resume
+        </button>
+      </div>
+    </div>
+
+    <div class="status-group">
+      <!-- Explicit Save Progress Button + Cloud Sync Status -->
+      <button id="save-progress-btn" type="button" class="save-progress-btn" title="Save all user progress to Cloud Storage">
+        💾 Save progress
+      </button>
+      <span id="save-status-badge" class="save-status-badge" aria-live="polite">☁️ Ready</span>
+
+      <div class="voice-segmented" role="group" aria-label="Switch Voice Between Female and Male">
+        <button type="button" class="voice-seg-btn voice-gender-btn active" data-voice-gender="female" title="Female Voice">
+          👩 Female
+        </button>
+        <button type="button" class="voice-seg-btn voice-gender-btn" data-voice-gender="male" title="Male Voice">
+          👨 Male
+        </button>
+      </div>
+
+      <div class="star-counter" aria-label="Stars earned">
+        ⭐ <span id="star-count">0</span>
+      </div>
+      <button id="binder-btn" type="button" class="binder-btn">
+        🃏 My Cards (<span id="unlocked-count">0</span>/<span id="total-count">84</span>)
+      </button>
+      <button id="mute-btn" type="button" class="icon-btn" aria-label="Toggle Sound" title="Toggle Sound">
+        🔊
+      </button>
+    </div>
+
+    <!-- 10 Reading & Spelling Complexity Level Switcher -->
+    <nav id="level-pills-nav" class="mode-pills" aria-label="Spelling Complexity Levels 1 to 10">
+      <button type="button" class="pill-btn active" data-level="1">🦇 L1</button>
+      <button type="button" class="pill-btn" data-level="2">⚡ L2</button>
+      <button type="button" class="pill-btn" data-level="3">🌙 L3</button>
+      <button type="button" class="pill-btn" data-level="4">🐺 L4</button>
+      <button type="button" class="pill-btn" data-level="5">🌊 L5</button>
+      <button type="button" class="pill-btn" data-level="6">👻 L6</button>
+      <button type="button" class="pill-btn" data-level="7">💀 L7</button>
+      <button type="button" class="pill-btn" data-level="8">🧪 L8</button>
+      <button type="button" class="pill-btn" data-level="9">🔮 L9</button>
+      <button type="button" class="pill-btn" data-level="10">👑 L10</button>
+      <button type="button" class="pill-btn" data-level="all">💜 All</button>
+    </nav>
+  </header>
+
+  <!-- =================================================================== -->
+  <!-- TAB 1: MAIN PLAY STAGE                                              -->
+  <!-- =================================================================== -->
+  <main id="play-tab-view" class="game-layout">
+    <!-- LEFT COLUMN: Collectible Monster High Trading Card (Target Word Masked Until Spelled!) -->
+    <section id="card-showcase-col" class="card-showcase" aria-label="Monster High Collectible Card">
+      <div id="tcg-card" class="tcg-card">
+        <div class="tcg-holo-shine"></div>
+        <div class="tcg-header">
+          <div class="tcg-name-wrap">
+            <span id="card-level-badge" class="tcg-stage">🦇 LVL 1</span>
+            <h2 id="card-character-name" class="tcg-name">Draculaura</h2>
+          </div>
+          <div class="tcg-hp-wrap">
+            <span class="tcg-hp-label">CHARM</span>
+            <span id="card-power" class="tcg-hp-val">80</span>
+            <span id="card-type-icon" class="tcg-type-badge">🦇</span>
+          </div>
+        </div>
+
+        <div id="card-art-frame" class="tcg-art-frame">
+          <div id="card-svg-holder" class="tcg-svg-holder"></div>
+          <span id="card-code" class="tcg-pokedex-tag">#MH-01</span>
+        </div>
+
+        <div class="tcg-move-box">
+          <div class="tcg-move-row">
+            <span id="card-move-icon" class="tcg-move-energy">🦇</span>
+            <span id="card-move-name" class="tcg-move-title">Sweet Smile _____</span>
+            <span id="card-move-dmg" class="tcg-move-dmg">40</span>
+          </div>
+          <p id="card-sentence" class="tcg-flavor">Draculaura flashes a cute vampire _____!</p>
+        </div>
+
+        <div class="tcg-footer">
+          <span id="card-sound-family">Monster High Deck</span>
+          <span id="card-collected-badge" class="collected-pill hidden">✨ COLLECTED!</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: Phonic-Group Letter Builder & End-of-Level Story Arena -->
+    <section id="phonics-stage" class="phonics-stage" aria-label="Monster High Word &amp; Story Builder">
+      <!-- Active Level Progress & Story Button -->
+      <div class="stage-top-meta">
+        <div class="level-meta-left">
+          <span id="active-level-desc" class="active-level-badge">🦇 Level 1: Little Fangs • Nasal rhymes</span>
+          <span id="active-ghoul-pill" class="active-ghoul-pill">🌶️🦇 Chilli Fang</span>
+        </div>
+
+        <div class="level-progress-wrap">
+          <span id="level-progress-text" class="level-progress-text">Word 1 of 8</span>
+          <div id="level-progress-pips" class="level-progress-pips" aria-hidden="true"></div>
+          <button id="open-story-btn" type="button" class="story-jump-btn" title="Play this level's Monster High Drag-and-Drop Story!">
+            📖 Level Story
+          </button>
+        </div>
+      </div>
+
+      <!-- MODE 1: AUDIO-ONLY PHONIC GROUP LETTER SPELLING BUILDER -->
+      <div id="word-mode-view" class="word-mode-view">
+        <div class="prompt-panel">
+          <button id="target-sound-hero" type="button" class="target-sound-hero" title="Sound out the full word, then each phonic group!">
+            <span class="target-sound-ear" aria-hidden="true">👂🔊</span>
+            <span class="target-sound-cta">Sound Out Word &amp; Phonic Groups</span>
+          </button>
+
+          <div class="audio-actions">
+            <button id="hear-word-btn" type="button" class="speak-btn speak-word-btn">
+              🗣️ Hear Whole Word
+            </button>
+            <button id="hear-groups-btn" type="button" class="speak-btn speak-groups-btn">
+              🧩 Hear Phonic Groups
+            </button>
+          </div>
+
+          <p id="coach-message" class="coach-message" aria-live="polite">
+            Listen to the full word and its phonic groups, add letters into each space, then click the word you make to check!
+          </p>
+        </div>
+
+        <!-- Phonic Groups + Individual Letter Spaces + Clickable Made Word -->
+        <div id="word-arena" class="word-arena">
+          <div id="phonic-groups-container" class="phonic-groups-container" aria-label="Phonetic sound groups and letter spaces"></div>
+
+          <div class="made-word-bar">
+            <button id="made-word-check-btn" type="button" class="made-word-btn incomplete" title="Click the word you make to check your spelling!">
+              <span id="made-word-text" class="made-word-text">_ _ _ _</span>
+              <span id="made-word-hint" class="made-word-hint">Add letters above, then click your word to check!</span>
+            </button>
+
+            <div class="edit-letter-tools">
+              <button id="backspace-letter-btn" type="button" class="tool-mini-btn" title="Delete previous letter (Backspace)">
+                ⌫ Back
+              </button>
+              <button id="clear-letters-btn" type="button" class="tool-mini-btn" title="Clear all letters">
+                🔄 Clear
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Letter Bank Area -->
+        <div id="choices-panel" class="choices-panel">
+          <p id="choices-instruction" class="choices-instruction">
+            🔤 <strong>Tap or type</strong> letters to fill each phonic space • ✨ <strong>Click the word you make</strong> to check spelling!
+          </p>
+          <div id="letter-bank-grid" class="letter-bank-grid" role="group" aria-label="Letter Tiles"></div>
+        </div>
+
+        <!-- Word Complete Celebration Bar -->
+        <div id="celebration-panel" class="celebration-panel hidden">
+          <div class="celebration-banner">
+            <span class="celebration-trophy">💜</span>
+            <div>
+              <h3 id="celebration-title" class="celebration-title">Freaky-Fab Spelling!</h3>
+              <p id="celebration-detail" class="celebration-detail">"f" + "a" + "ng" spells FANG!</p>
+            </div>
+          </div>
+          <div class="celebration-buttons">
+            <button id="replay-blend-btn" type="button" class="secondary-big-btn">
+              🗣️ Sound It Out Again
+            </button>
+            <button id="next-card-btn" type="button" class="next-big-btn">
+              Next Word ➡️
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODE 2: END-OF-LEVEL MONSTER HIGH STORY DRAG-AND-DROP -->
+      <div id="story-mode-view" class="story-mode-view hidden">
+        <div class="story-header-bar">
+          <div>
+            <h3 id="story-title" class="story-title">🦇 Level 1 Story</h3>
+            <p id="story-coach-message" class="story-coach-message" aria-live="polite">
+              Drag the right Monster High word from the Word Bank into each glowing story blank!
+            </p>
+          </div>
+          <div class="story-header-actions">
+            <button id="read-story-btn" type="button" class="speak-btn speak-word-btn">
+              🔊 Read Story Aloud
+            </button>
+            <button id="back-to-words-btn" type="button" class="tool-mini-btn">
+              ⬅️ Practice Words
+            </button>
+          </div>
+        </div>
+
+        <div id="story-passage-box" class="story-passage-box" aria-live="polite"></div>
+
+        <div id="story-bank-panel" class="story-bank-panel">
+          <p class="choices-instruction">
+            ✋ <strong>Drag</strong> the matching word into the story (or tap a word, then tap a blank)!
+          </p>
+          <div id="story-word-bank" class="story-word-bank"></div>
+        </div>
+
+        <div id="story-complete-panel" class="celebration-panel hidden">
+          <div class="celebration-banner">
+            <span class="celebration-trophy">👑</span>
+            <div>
+              <h3 id="story-complete-title" class="celebration-title">Level Story Complete!</h3>
+              <p id="story-complete-detail" class="celebration-detail">You earned +3 Bonus Stars!</p>
+            </div>
+          </div>
+          <div class="celebration-buttons">
+            <button id="replay-story-audio-btn" type="button" class="secondary-big-btn">
+              🔊 Hear Full Story
+            </button>
+            <button id="next-level-btn" type="button" class="next-big-btn">
+              Go to Next Level ➡️
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =================================================================== -->
+  <!-- TAB 2: TASKS TAB (Add New Users + Parent/Admin Custom Words + Save) -->
+  <!-- =================================================================== -->
+  <section id="tasks-tab-view" class="tasks-layout hidden" aria-label="Tasks — Add Users, Add Custom Words &amp; Manage Saved Progress">
+    <!-- Card 1: Add Another User & Generate Monster High Name -->
+    <div class="tasks-panel">
+      <div class="tasks-panel-header">
+        <div>
+          <h2 class="tasks-heading">➕ Add a New Ghoul User</h2>
+          <p class="tasks-subtext">
+            Enter a name below and Monster High will generate a spooky-fab monster name from it!
+          </p>
+        </div>
+        <div class="tasks-save-controls">
+          <button id="back-to-play-tab-btn" type="button" class="tool-mini-btn">
+            🎮 Back to Game
+          </button>
+        </div>
+      </div>
+
+      <form id="add-user-form" class="add-user-form">
+        <div class="form-field-group">
+          <label for="new-user-name-input" class="picker-label">Reader's Name:</label>
+          <input
+            id="new-user-name-input"
+            type="text"
+            maxlength="28"
+            autocomplete="off"
+            class="monster-text-input"
+            placeholder="e.g. Ruby, Leo, Peach, Max..."
+            required
+          />
+        </div>
+
+        <div id="generated-monster-preview" class="generated-monster-preview">
+          <span id="preview-monster-icon" class="preview-monster-icon">🦇💜</span>
+          <div class="preview-monster-details">
+            <span class="preview-label">Generated Monster High Name:</span>
+            <strong id="preview-monster-name" class="preview-monster-name">Spooky Fang</strong>
+            <span id="preview-monster-title" class="preview-monster-title">Midnight Vampire Ghoul</span>
+          </div>
+          <button id="remix-monster-name-btn" type="button" class="tool-mini-btn">
+            🎲 Remix Monster Name
+          </button>
+        </div>
+
+        <div class="add-user-actions">
+          <button id="create-user-submit-btn" type="submit" class="next-big-btn">
+            ✨ Add User &amp; Play
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Card 2: Parent & Admin Custom Word Builder -->
+    <div class="tasks-panel">
+      <div class="tasks-panel-header">
+        <div>
+          <h2 class="tasks-heading">📚 Parent &amp; Admin: Add Custom Words</h2>
+          <p class="tasks-subtext">
+            Add your own spelling &amp; vocabulary words to any level (1–10)! Phonic groups are auto-detected and can be customized with <code>+</code> or <code>-</code>.
+          </p>
+        </div>
+      </div>
+
+      <form id="add-custom-word-form" class="add-user-form">
+        <div class="custom-word-form-grid">
+          <div class="form-field-group">
+            <label for="custom-word-input" class="picker-label">Word to Spell (A–Z):</label>
+            <input
+              id="custom-word-input"
+              type="text"
+              maxlength="22"
+              autocomplete="off"
+              class="monster-text-input"
+              placeholder="e.g. cauldron, spectacular..."
+              required
+            />
+          </div>
+
+          <div class="form-field-group">
+            <label for="custom-word-split-input" class="picker-label">Phonic Sound Groups (use + or -):</label>
+            <input
+              id="custom-word-split-input"
+              type="text"
+              maxlength="34"
+              autocomplete="off"
+              class="monster-text-input"
+              placeholder="Auto-filled, e.g. caul + dron"
+            />
+          </div>
+
+          <div class="form-field-group">
+            <label for="custom-word-level-select" class="picker-label">Assign to Level:</label>
+            <select id="custom-word-level-select" class="ghoul-user-select">
+              <option value="1">🦇 Level 1 — Little Fangs</option>
+              <option value="2">⚡ Level 2 — Digraph Sparks</option>
+              <option value="3">🌙 Level 3 — Velvet Shadows</option>
+              <option value="4">🐺 Level 4 — Moon Howlers</option>
+              <option value="5">🌊 Level 5 — Scarrier Reef</option>
+              <option value="6">👻 Level 6 — Haunted Knights</option>
+              <option value="7">💀 Level 7 — Monster Crew</option>
+              <option value="8">🧪 Level 8 — Mad Science</option>
+              <option value="9">🔮 Level 9 — Catacombs Lore</option>
+              <option value="10" selected>👑 Level 10 — Headmistress</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-field-group">
+          <label for="custom-word-sentence-input" class="picker-label">Optional Monster High Clue Sentence:</label>
+          <input
+            id="custom-word-sentence-input"
+            type="text"
+            maxlength="120"
+            autocomplete="off"
+            class="monster-text-input"
+            placeholder="e.g. Draculaura stirred the bubbling cauldron in class!"
+          />
+        </div>
+
+        <div class="add-user-actions">
+          <button id="preview-custom-word-sound-btn" type="button" class="secondary-big-btn">
+            🔊 Test Phonic Sounds
+          </button>
+          <button id="add-custom-word-submit-btn" type="submit" class="next-big-btn">
+            ➕ Add Custom Word
+          </button>
+        </div>
+        <p id="custom-word-feedback" class="tasks-subtext" aria-live="polite"></p>
+      </form>
+
+      <div id="custom-words-list" class="tasks-users-list" role="list" aria-label="Custom Words Added by Parents and Admins"></div>
+    </div>
+
+    <!-- Card 3: Saved Users Roster with Per-User Resume & Cloud Save -->
+    <div class="tasks-panel">
+      <div class="tasks-panel-header">
+        <div>
+          <h2 class="tasks-heading">☁️ Saved Users &amp; Session Progress</h2>
+          <p class="tasks-subtext">
+            Save your session anytime to Google Cloud Storage, or click <strong>Resume</strong> beside any user to continue right at the level they were on!
+          </p>
+        </div>
+        <div class="tasks-save-controls">
+          <button id="tasks-save-progress-btn" type="button" class="save-progress-btn">
+            💾 Save progress
+          </button>
+        </div>
+      </div>
+
+      <div id="tasks-users-list" class="tasks-users-list" role="list"></div>
+    </div>
+  </section>
+
+  <!-- Collectible Card Binder Modal -->
+  <div id="binder-modal" class="binder-modal hidden" role="dialog" aria-modal="true" aria-labelledby="binder-title">
+    <div class="binder-content">
+      <div class="binder-header">
+        <div>
+          <h2 id="binder-title">🃏 Monster High Card Binder</h2>
+          <p class="binder-subtitle">Spell a card's mystery word to reveal &amp; collect it for your ghoul!</p>
+        </div>
+        <button id="close-binder-btn" type="button" class="close-binder-btn" aria-label="Close Card Binder">✕ Close</button>
+      </div>
+      <div class="binder-filters" role="group" aria-label="Filter Binder Cards">
+        <button type="button" class="binder-filter-btn active" data-binder-filter="all">All</button>
+        <button type="button" class="binder-filter-btn" data-binder-filter="unlocked">✨ Collected</button>
+        <button type="button" class="binder-filter-btn" data-binder-filter="custom">📚 Custom Words</button>
+        <button type="button" class="binder-filter-btn" data-binder-filter="level-1">L1</button>
+        <button type="button" class="binder-filter-btn" data-binder-filter="level-2">L2</button>
+        <button type="button" class="binder-filter-btn" data-binder-filter="level-3">L3</button>
+        <button type="button" class="binder-filter-btn" data-binder-filter="level-4">L4</button>
+        <button type="button" class="binder-filter-btn" data-binder-filter="level-5">L5</button>
+        <button type="button" class="binder-filter-btn" data-binder-filter="level-6">L6</button>
+        <button type="button" class="binder-filter-btn" data-binder-filter="level-7">L7</button>
+        <button type="button" class="binder-filter-btn" data-binder-filter="level-8">L8</button>
+        <button type="button" class="binder-filter-btn" data-binder-filter="level-9">L9</button>
+        <button type="button" class="binder-filter-btn" data-binder-filter="level-10">L10</button>
+      </div>
+      <div id="binder-grid" class="binder-grid"></div>
+    </div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
