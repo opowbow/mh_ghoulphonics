@@ -1,10 +1,11 @@
 {
   "name": "monster-high-ghoul-phonics",
   "version": "2.0.0",
-  "description": "Monster High 10-level phonic-group spelling & drag-and-drop story app for 4 custom ghoul users",
+  "description": "Monster High 20-level progressive phonic-group spelling & drag-and-drop story app for custom ghoul users",
   "type": "module",
   "scripts": {
     "start": "node server.js",
+    "pregenerate-audio": "node scripts/pregenerate-azure-tts.js",
     "test": "node --test test/game.test.js"
   }
 }

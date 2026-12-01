@@ -7,6 +7,7 @@
 import {
   GHOUL_USERS,
   PHONICS_CARDS,
+  MAX_LEVEL,
   LEVEL_CONFIG,
   LEVEL_STORIES,
   generateMonsterHighProfile,
@@ -25,13 +26,29 @@ export function shuffleArray(items, rng = Math.random) {
   return arr;
 }
 
+export function inferProfileHasSavedSession(raw = {}) {
+  if (!raw || typeof raw !== 'object') return false;
+  if (typeof raw.hasSavedSession === 'boolean') return raw.hasSavedSession;
+  if ((Number(raw.stars) || 0) > 0) return true;
+  if (Array.isArray(raw.unlockedIds) && raw.unlockedIds.length > 0) return true;
+  if (Array.isArray(raw.completedStoryLevels) && raw.completedStoryLevels.length > 0) return true;
+  if (Array.isArray(raw.levelProgressIds) && raw.levelProgressIds.length > 0) return true;
+  if (raw.lastMode === 'story') return true;
+  if (Array.isArray(raw.partialLetters) && raw.partialLetters.some(Boolean)) return true;
+  if (Array.isArray(raw.storyFilledWords) && raw.storyFilledWords.some(Boolean)) return true;
+  const lvl = raw.level;
+  if (lvl === 'all' || (Number.isFinite(Number(lvl)) && Number(lvl) > 1)) return true;
+  return false;
+}
+
 export class MonsterHighGame {
   constructor({
     userId = 'chilli',
     level = 1,
     category = 'all',
     rng = Math.random,
-    savedState = null
+    savedState = null,
+    autoStartSession = true
   } = {}) {
     this.rng = rng;
     this.category = category;
@@ -45,14 +62,25 @@ export class MonsterHighGame {
     const requestedId = savedState?.activeUserId || userId;
     this.currentUserId = this.profiles[requestedId] ? requestedId : this.users[0].id;
 
-    this.mode = 'word'; // 'word' | 'story'
+    this.hasActiveSession = Boolean(autoStartSession);
+    this.mode = autoStartSession ? 'word' : 'idle'; // 'idle' | 'word' | 'story'
     this.deck = [];
     this.deckCursor = 0;
     this.roundCount = 0;
     this.currentRound = null;
     this.storyRound = null;
 
-    this._loadActiveProfileIntoRuntime(true);
+    if (autoStartSession) {
+      this._loadActiveProfileIntoRuntime(true);
+    } else {
+      const p = this._activeProfile();
+      this.level = p.level;
+      this.stars = p.stars;
+      this.streak = 0;
+      this.unlockedCardIds = p.unlockedCardIds;
+      this.completedStoryLevels = p.completedStoryLevels;
+      this.levelProgressIds = p.levelProgressIds;
+    }
   }
 
   getAllCards() {
@@ -66,13 +94,14 @@ export class MonsterHighGame {
   _normalizeLevel(val, fallback = 1) {
     if (val === 'all') return 'all';
     const num = Number(val);
-    if (Number.isFinite(num) && num >= 1 && num <= 10) return Math.floor(num);
-    return fallback === 'all' ? 'all' : Math.min(10, Math.max(1, Number(fallback) || 1));
+    if (Number.isFinite(num) && num >= 1 && num <= MAX_LEVEL) return Math.floor(num);
+    return fallback === 'all' ? 'all' : Math.min(MAX_LEVEL, Math.max(1, Number(fallback) || 1));
   }
 
   _createProfileRecord(uid, raw = {}, fallbackLevel = 1) {
     return {
       userId: uid,
+      hasSavedSession: inferProfileHasSavedSession(raw),
       level: this._normalizeLevel(raw.level, fallbackLevel),
       stars: Number(raw.stars) || 0,
       streak: 0,
@@ -83,8 +112,25 @@ export class MonsterHighGame {
       levelProgressIds: new Set(Array.isArray(raw.levelProgressIds) ? raw.levelProgressIds : []),
       lastCardId: typeof raw.lastCardId === 'string' ? raw.lastCardId : null,
       lastMode: raw.lastMode === 'story' ? 'story' : 'word',
+      partialLetters: Array.isArray(raw.partialLetters) ? [...raw.partialLetters] : [],
+      storyFilledWords: Array.isArray(raw.storyFilledWords) ? [...raw.storyFilledWords] : [],
       updatedAt: raw.updatedAt || null
     };
+  }
+
+  hasSavedSession(userId) {
+    return Boolean(this.profiles[userId]?.hasSavedSession);
+  }
+
+  clearActiveSession() {
+    if (this.hasActiveSession) {
+      this._syncRuntimeToProfile(false);
+    }
+    this.hasActiveSession = false;
+    this.mode = 'idle';
+    this.currentRound = null;
+    this.storyRound = null;
+    return this.getSnapshot();
   }
 
   _hydrateUsersWordsAndProfiles(savedState, fallbackLevel = 1) {
@@ -115,7 +161,7 @@ export class MonsterHighGame {
   }
 
   /**
-   * Parent / Admin Custom Word Builder: adds a word to the chosen level (1–10)!
+   * Parent / Admin Custom Word Builder: adds a word to the chosen level (1–20)!
    */
   addCustomWord({ word, customSplit = '', level = 5, clueSentence = '' }) {
     const newCard = buildCustomPhonicCard({ word, customSplit, level, clueSentence });
@@ -130,8 +176,10 @@ export class MonsterHighGame {
     }
     newCard.id = uniqueId;
     this.customWords.push(newCard);
-    this._rebuildDeck(false);
-    this._syncRuntimeToProfile(true);
+    if (this.hasActiveSession) {
+      this._rebuildDeck(false);
+      this._syncRuntimeToProfile(true);
+    }
     return newCard;
   }
 
@@ -140,20 +188,24 @@ export class MonsterHighGame {
     if (idx === -1) return false;
     this.customWords.splice(idx, 1);
     this.deletedWordIds.add(wordId);
-    this._rebuildDeck(false);
-    if (this.currentRound?.card?.id === wordId) {
-      this.nextRound();
+    if (this.hasActiveSession) {
+      this._rebuildDeck(false);
+      if (this.currentRound?.card?.id === wordId) {
+        this.nextRound();
+      }
+      this._syncRuntimeToProfile(true);
     }
-    this._syncRuntimeToProfile(true);
     return true;
   }
 
   /**
    * Merges cloud-loaded progress state into the live game instance without losing newer local work.
    */
-  importSaveData(cloudState) {
+  importSaveData(cloudState, { resumeActive = true } = {}) {
     if (!cloudState || typeof cloudState !== 'object') return this.getSnapshot();
-    this._syncRuntimeToProfile(false);
+    if (this.hasActiveSession) {
+      this._syncRuntimeToProfile(false);
+    }
 
     const customList = Array.isArray(cloudState.customUsers) ? cloudState.customUsers : [];
     for (const cu of customList) {
@@ -192,6 +244,7 @@ export class MonsterHighGame {
 
       const prevTs = existing.updatedAt ? Date.parse(existing.updatedAt) || 0 : 0;
       const nextTs = incoming.updatedAt ? Date.parse(incoming.updatedAt) || 0 : 0;
+      const incomingHasSession = inferProfileHasSavedSession(incoming);
 
       for (const id of Array.isArray(incoming.unlockedIds) ? incoming.unlockedIds : []) {
         existing.unlockedCardIds.add(id);
@@ -202,21 +255,32 @@ export class MonsterHighGame {
         existing.completedStoryLevels.add(lvl);
       }
       existing.stars = Math.max(existing.stars, Number(incoming.stars) || 0);
+      existing.hasSavedSession = Boolean(existing.hasSavedSession || incomingHasSession);
 
-      if (nextTs >= prevTs) {
+      if ((incomingHasSession && !existing.updatedAt) || (nextTs > 0 && nextTs >= prevTs)) {
         existing.level = this._normalizeLevel(incoming.level, existing.level);
         existing.levelProgressIds = new Set(
           Array.isArray(incoming.levelProgressIds) ? incoming.levelProgressIds : []
         );
         existing.lastCardId =
-          typeof incoming.lastCardId === 'string' ? incoming.lastCardId : existing.lastCardId;
+          typeof incoming.lastCardId === 'string' ? incoming.lastCardId : null;
         existing.lastMode = incoming.lastMode === 'story' ? 'story' : 'word';
+        existing.partialLetters = Array.isArray(incoming.partialLetters)
+          ? [...incoming.partialLetters]
+          : [];
+        existing.storyFilledWords = Array.isArray(incoming.storyFilledWords)
+          ? [...incoming.storyFilledWords]
+          : [];
         existing.updatedAt = incoming.updatedAt || existing.updatedAt;
       }
     }
 
     if (cloudState.activeUserId && this.profiles[cloudState.activeUserId]) {
       this.currentUserId = cloudState.activeUserId;
+    }
+
+    if (!resumeActive) {
+      return this.clearActiveSession();
     }
 
     return this.resumeUser(this.currentUserId);
@@ -228,6 +292,7 @@ export class MonsterHighGame {
 
   _loadActiveProfileIntoRuntime(prioritizeHero = true) {
     const p = this._activeProfile();
+    this.hasActiveSession = true;
     this.level = p.level;
     this.stars = p.stars;
     this.streak = p.streak;
@@ -240,22 +305,58 @@ export class MonsterHighGame {
   }
 
   _syncRuntimeToProfile(touchTimestamp = false) {
+    if (!this.hasActiveSession) return;
     const p = this._activeProfile();
     if (!p) return;
     p.level = this.level;
     p.stars = this.stars;
     p.streak = this.streak;
-    p.lastMode = this.mode;
-    if (this.currentRound?.card?.id) {
-      p.lastCardId = this.currentRound.card.id;
+
+    if (this.mode === 'story' && this.storyRound) {
+      if (this.storyRound.completed) {
+        const nextLevel =
+          this.storyRound.level < MAX_LEVEL ? this.storyRound.level + 1 : 1;
+        p.level = nextLevel;
+        p.lastMode = 'word';
+        p.lastCardId = null;
+        p.partialLetters = [];
+        p.storyFilledWords = [];
+      } else {
+        p.lastMode = 'story';
+        p.storyFilledWords = this.storyRound.blanks.map((b) => b.filledWord || null);
+        p.partialLetters = [];
+      }
+    } else if (this.currentRound?.card) {
+      if (this.currentRound.completed) {
+        const goal = this._storyGoalForLevel(this.currentRound.card.level);
+        const storyReady =
+          this.level !== 'all' &&
+          goal > 0 &&
+          this._solvedInLevelCount(this.currentRound.card.level) >= goal;
+        p.lastMode = storyReady ? 'story' : 'word';
+        p.lastCardId = null;
+        p.partialLetters = [];
+        p.storyFilledWords = [];
+      } else {
+        p.lastMode = 'word';
+        p.lastCardId = this.currentRound.card.id;
+        const slots = this.currentRound.letterSlots || [];
+        const hasAnyTyped = slots.some((s) => Boolean(s.enteredChar));
+        p.partialLetters = hasAnyTyped ? slots.map((s) => s.enteredChar || '') : [];
+        p.storyFilledWords = [];
+      }
     }
+
     if (touchTimestamp) {
+      p.hasSavedSession = true;
       p.updatedAt = new Date().toISOString();
     }
   }
 
   exportSaveData(touchTimestamp = true) {
-    this._syncRuntimeToProfile(touchTimestamp);
+    if (this.hasActiveSession) {
+      this._syncRuntimeToProfile(touchTimestamp);
+    }
     const out = {
       activeUserId: this.currentUserId,
       customUsers: this.users.filter((u) => u.isCustom),
@@ -267,6 +368,7 @@ export class MonsterHighGame {
     for (const u of this.users) {
       const p = this.profiles[u.id];
       out.profiles[u.id] = {
+        hasSavedSession: Boolean(p.hasSavedSession),
         level: p.level,
         stars: p.stars,
         unlockedIds: Array.from(p.unlockedCardIds),
@@ -274,7 +376,9 @@ export class MonsterHighGame {
         levelProgressIds: Array.from(p.levelProgressIds),
         lastCardId: p.lastCardId || null,
         lastMode: p.lastMode || 'word',
-        updatedAt: p.updatedAt || out.updatedAt
+        partialLetters: Array.isArray(p.partialLetters) ? [...p.partialLetters] : [],
+        storyFilledWords: Array.isArray(p.storyFilledWords) ? [...p.storyFilledWords] : [],
+        updatedAt: p.updatedAt || null
       };
     }
     return out;
@@ -285,29 +389,67 @@ export class MonsterHighGame {
   }
 
   getAllUsersSummary() {
-    this._syncRuntimeToProfile(false);
+    if (this.hasActiveSession) {
+      this._syncRuntimeToProfile(false);
+    }
     return this.users.map((u) => {
       const p = this.profiles[u.id];
+      const hasSavedSession = Boolean(p.hasSavedSession);
       const lvlNum = p.level === 'all' ? null : p.level;
       const lvlCfg = lvlNum ? LEVEL_CONFIG[lvlNum] : null;
+      const goal = lvlNum ? this._storyGoalForLevel(lvlNum) : WORDS_PER_STORY_CYCLE;
+      const solvedInLvl = lvlNum
+        ? this.getCardsForLevelNumber(lvlNum).filter((c) => p.levelProgressIds.has(c.id)).length
+        : p.levelProgressIds.size;
+
+      let statusText = '';
+      if (!hasSavedSession) {
+        statusText = 'New session — choose starting level';
+      } else if (p.lastMode === 'story' && lvlNum && LEVEL_STORIES[lvlNum]) {
+        const totalBlanks = LEVEL_STORIES[lvlNum].segments.filter(
+          (s) => typeof s === 'object' && s.blank
+        ).length;
+        const filledCount = Array.isArray(p.storyFilledWords)
+          ? p.storyFilledWords.filter(Boolean).length
+          : 0;
+        statusText = `📖 Story (${filledCount}/${totalBlanks} blanks)`;
+      } else {
+        const wordStep = Math.min(goal, solvedInLvl + 1);
+        const typedCount = Array.isArray(p.partialLetters)
+          ? p.partialLetters.filter(Boolean).length
+          : 0;
+        statusText =
+          typedCount > 0
+            ? `Word ${wordStep}/${goal} (${typedCount} letters typed)`
+            : `Word ${wordStep}/${goal}`;
+      }
+
       return {
         ...u,
-        isActive: u.id === this.currentUserId,
+        isActive: Boolean(this.hasActiveSession && u.id === this.currentUserId),
+        hasSavedSession,
         level: p.level,
         levelName: lvlCfg ? lvlCfg.name : 'All Levels',
         stars: p.stars,
         unlockedCount: p.unlockedCardIds.size,
-        levelWordsSolved: p.levelProgressIds.size,
+        levelWordsSolved: solvedInLvl,
+        levelWordsGoal: goal,
         storiesCompletedCount: p.completedStoryLevels.size,
         lastMode: p.lastMode || 'word',
         lastCardId: p.lastCardId || null,
+        statusText,
         updatedAt: p.updatedAt || null
       };
     });
   }
 
-  addUserFromName(rawName, { variantOffset = 0, customMonsterName = null } = {}) {
-    this._syncRuntimeToProfile(true);
+  addUserFromName(
+    rawName,
+    { variantOffset = 0, customMonsterName = null, autoStart = true } = {}
+  ) {
+    if (this.hasActiveSession) {
+      this._syncRuntimeToProfile(true);
+    }
     const generated = generateMonsterHighProfile(rawName, variantOffset);
     if (customMonsterName && String(customMonsterName).trim()) {
       generated.monsterName = String(customMonsterName).trim();
@@ -325,9 +467,14 @@ export class MonsterHighGame {
     this.users.push(generated);
     this.profiles[generated.id] = this._createProfileRecord(
       generated.id,
-      { level: 1, updatedAt: new Date().toISOString() },
+      { hasSavedSession: false, level: 1, updatedAt: null },
       1
     );
+
+    if (!autoStart) {
+      return { createdUser: generated, snapshot: this.getSnapshot() };
+    }
+
     this.currentUserId = generated.id;
     this._loadActiveProfileIntoRuntime(true);
     const snapshot = this.nextRound();
@@ -338,28 +485,82 @@ export class MonsterHighGame {
     return this.resumeUser(userId);
   }
 
-  resumeUser(userId) {
+  startUserSession(userId, startingLevel = null) {
     if (!this.profiles[userId]) return this.getSnapshot();
-    if (userId !== this.currentUserId) {
+    if (this.hasActiveSession && userId !== this.currentUserId) {
       this._syncRuntimeToProfile(false);
-      this.currentUserId = userId;
+    }
+    this.currentUserId = userId;
+    const p = this._activeProfile();
+
+    if (startingLevel !== null && startingLevel !== undefined) {
+      p.level = this._normalizeLevel(startingLevel, 1);
+      p.levelProgressIds.clear();
+      p.lastMode = 'word';
+      p.lastCardId = null;
+      p.partialLetters = [];
+      p.storyFilledWords = [];
     }
 
+    p.hasSavedSession = true;
+    p.updatedAt = new Date().toISOString();
+    return this.resumeUser(userId, { markStarted: true });
+  }
+
+  resumeUser(userId, { markStarted = false } = {}) {
+    if (!this.profiles[userId]) return this.getSnapshot();
+    if (this.hasActiveSession && userId !== this.currentUserId) {
+      this._syncRuntimeToProfile(false);
+    }
+    this.currentUserId = userId;
+
     const p = this._activeProfile();
+    if (markStarted) {
+      p.hasSavedSession = true;
+      if (!p.updatedAt) p.updatedAt = new Date().toISOString();
+    }
     const resumeMode = p.lastMode;
     const resumeCardId = p.lastCardId;
+    const savedPartial = Array.isArray(p.partialLetters) ? [...p.partialLetters] : [];
+    const savedStoryBlanks = Array.isArray(p.storyFilledWords) ? [...p.storyFilledWords] : [];
 
     this._loadActiveProfileIntoRuntime(true);
 
     if (resumeMode === 'story' && this.level !== 'all') {
-      return this.startLevelStory(this.level);
+      this.startLevelStory(this.level);
+      if (this.storyRound && savedStoryBlanks.length === this.storyRound.blanks.length) {
+        this.storyRound.blanks.forEach((b, idx) => {
+          if (savedStoryBlanks[idx]) {
+            b.filledWord = savedStoryBlanks[idx];
+          }
+        });
+        this._syncRuntimeToProfile(false);
+      }
+      return this.getSnapshot();
     }
 
     if (resumeCardId) {
       const savedCard = this.getAllCards().find((c) => c.id === resumeCardId);
       const matchesLevel = this.level === 'all' || (savedCard && savedCard.level === this.level);
       if (savedCard && matchesLevel && !this.levelProgressIds.has(savedCard.id)) {
-        return this.startCardRound(savedCard);
+        this.startCardRound(savedCard);
+        if (
+          this.currentRound &&
+          savedPartial.length === this.currentRound.letterSlots.length &&
+          savedPartial.some(Boolean)
+        ) {
+          this.currentRound.letterSlots.forEach((slot, idx) => {
+            if (savedPartial[idx]) {
+              slot.enteredChar = savedPartial[idx];
+              slot.status = 'filled';
+            }
+          });
+          const nextOpen = this.currentRound.letterSlots.findIndex((s) => !s.enteredChar);
+          this.currentRound.cursorIndex =
+            nextOpen !== -1 ? nextOpen : this.currentRound.letterSlots.length - 1;
+          this._syncRuntimeToProfile(false);
+        }
+        return this.getSnapshot();
       }
     }
 
@@ -367,6 +568,7 @@ export class MonsterHighGame {
   }
 
   setLevel(level) {
+    this.hasActiveSession = true;
     const normalized = this._normalizeLevel(level, 1);
     this.level = normalized;
     this.levelProgressIds.clear();
@@ -574,6 +776,7 @@ export class MonsterHighGame {
     this.currentRound.cursorIndex =
       nextCursor !== -1 ? nextCursor : Math.min(idx + 1, letterSlots.length - 1);
 
+    this._syncRuntimeToProfile(true);
     const allFilled = letterSlots.every((s) => s.enteredChar !== '');
     return {
       status: allFilled ? 'word-ready-to-check' : 'letter-added',
@@ -607,6 +810,7 @@ export class MonsterHighGame {
       }
     }
     this.currentRound.needsRetry = letterSlots.some((s) => s.status === 'wrong');
+    this._syncRuntimeToProfile(true);
     return this.getSnapshot();
   }
 
@@ -620,6 +824,7 @@ export class MonsterHighGame {
       slot.status = 'empty';
       this.currentRound.cursorIndex = slotIndex;
       this.currentRound.needsRetry = this.currentRound.letterSlots.some((s) => s.status === 'wrong');
+      this._syncRuntimeToProfile(true);
     }
     return this.getSnapshot();
   }
@@ -634,6 +839,7 @@ export class MonsterHighGame {
     }
     this.currentRound.cursorIndex = 0;
     this.currentRound.needsRetry = false;
+    this._syncRuntimeToProfile(true);
     return this.getSnapshot();
   }
 
@@ -805,7 +1011,7 @@ export class MonsterHighGame {
         this.levelProgressIds.clear();
         this._syncRuntimeToProfile(true);
 
-        const nextLevel = this.storyRound.level < 10 ? this.storyRound.level + 1 : null;
+        const nextLevel = this.storyRound.level < MAX_LEVEL ? this.storyRound.level + 1 : null;
         return {
           status: 'story-complete',
           blankIndex,
@@ -816,12 +1022,15 @@ export class MonsterHighGame {
         };
       }
 
-      return {
-        status: 'blank-correct',
-        blankIndex,
-        word: blank.expectedWord,
-        snapshot: this.getSnapshot()
-      };
+        return {
+          status: 'blank-correct',
+          blankIndex,
+          word: blank.expectedWord,
+          snapshot: (() => {
+            this._syncRuntimeToProfile(true);
+            return this.getSnapshot();
+          })()
+        };
     }
 
     this.storyRound.mistakes += 1;
@@ -937,6 +1146,7 @@ export class MonsterHighGame {
     }
 
     return {
+      hasActiveSession: this.hasActiveSession,
       mode: this.mode,
       user: activeUser,
       users: this.getAllUsersSummary(),

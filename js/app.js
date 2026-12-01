@@ -7,6 +7,7 @@
 import {
   MONSTER_SVGS,
   TYPE_THEMES,
+  MAX_LEVEL,
   LEVEL_CONFIG,
   generateMonsterHighProfile,
   autoSplitWordIntoPhonicGroups,
@@ -36,19 +37,27 @@ function saveLocalBackup(payload) {
 }
 
 const game = new MonsterHighGame({
-  savedState: loadLocalBackup()
+  savedState: loadLocalBackup(),
+  autoStartSession: false
 });
 
 // Home Page & Navigation Elements
 const welcomeOverlay = document.getElementById('welcome-overlay');
 const homeStormSoundBtn = document.getElementById('home-storm-sound-btn');
 const welcomeUserSelect = document.getElementById('welcome-user-select');
-const welcomeResumeBtn = document.getElementById('welcome-resume-btn');
 const welcomeOpenTasksBtn = document.getElementById('welcome-open-tasks-btn');
+const welcomePlayerStatusEl = document.getElementById('welcome-player-status');
+const welcomeLevelBox = document.getElementById('welcome-level-box');
+const welcomeLevelPickerLabelEl = document.getElementById('welcome-level-picker-label');
+const startingLevelBtns = document.querySelectorAll('[data-starting-level]');
 const startGameBtn = document.getElementById('start-game-btn');
 const brandHomeLogoBtn = document.getElementById('brand-home-logo-btn');
 const confettiLayer = document.getElementById('confetti-layer');
 
+const appTopBar = document.getElementById('app-top-bar');
+const mainNavTabsEl = document.getElementById('main-nav-tabs');
+const headerUserControlsEl = document.getElementById('header-user-controls');
+const headerStarCounterEl = document.getElementById('header-star-counter');
 const tabPlayBtn = document.getElementById('tab-play-btn');
 const tabTasksBtn = document.getElementById('tab-tasks-btn');
 const playTabView = document.getElementById('play-tab-view');
@@ -158,6 +167,29 @@ let activeBinderFilter = 'all';
 let activeMainTab = 'play';
 let nameVariantOffset = 0;
 let isEnteringCastle = false;
+let autoSaveTimer = null;
+let selectedHomeUserId = '';
+let pendingStartingLevel = 1;
+
+function scheduleAutoSave(delayMs = 550) {
+  saveLocalBackup(game.exportSaveData(true));
+  if (autoSaveTimer) clearTimeout(autoSaveTimer);
+  autoSaveTimer = setTimeout(() => {
+    autoSaveTimer = null;
+    saveProgressToCloud({ showFeedback: false });
+  }, delayMs);
+}
+
+function syncStageWithoutAudio(snapshot) {
+  if (!snapshot) return;
+  if (snapshot.mode === 'story') {
+    renderStoryStage(snapshot);
+  } else {
+    renderWordStage(snapshot);
+  }
+  renderTasksUsersRoster(snapshot);
+  renderCustomWordsList(snapshot);
+}
 
 function getRateForCard(card) {
   const cfg = LEVEL_CONFIG[card.level];
@@ -221,11 +253,11 @@ async function openCreakingCastleDoorsAndEnter(afterOpenCallback) {
   sound.stopHomeOminousAmbience();
   welcomeOverlay.classList.add('door-creaking-open');
 
-  // Play the realistic creaking wooden castle door sound!
+  // Play the slow, elongated (~2.85s) creaking wooden castle door sound in sync with the door swing!
   const doorPromise = sound.playCreakingDoorOpen();
-  await new Promise((r) => setTimeout(r, 560));
+  await new Promise((r) => setTimeout(r, 2100));
   welcomeOverlay.classList.add('entering-castle');
-  await Promise.all([doorPromise, new Promise((r) => setTimeout(r, 340))]);
+  await Promise.all([doorPromise, new Promise((r) => setTimeout(r, 650))]);
 
   welcomeOverlay.classList.add('hidden');
   welcomeOverlay.classList.remove('door-creaking-open', 'entering-castle');
@@ -236,20 +268,102 @@ async function openCreakingCastleDoorsAndEnter(afterOpenCallback) {
   }
 }
 
+function syncStartingLevelButtonsUI() {
+  startingLevelBtns.forEach((btn) => {
+    const isActive = Number(btn.dataset.startingLevel) === pendingStartingLevel;
+    btn.classList.toggle('active', isActive);
+    btn.setAttribute('aria-pressed', String(isActive));
+  });
+}
+
+function populateHomeUserDropdown(snapshot) {
+  if (!welcomeUserSelect) return;
+  const placeholder = `<option value="" ${selectedHomeUserId ? '' : 'selected'}>👾 Choose Your Ghoul User...</option>`;
+  const opts = snapshot.users.map((u) => {
+    const sel = u.id === selectedHomeUserId ? 'selected' : '';
+    if (u.hasSavedSession) {
+      const lvlLabel = u.level === 'all' ? 'All Levels' : `Lvl ${u.level}`;
+      return `<option value="${u.id}" ${sel}>${u.icon} ${u.monsterName} (${u.baseName}) — Saved: ${lvlLabel} • ⭐${u.stars}</option>`;
+    }
+    return `<option value="${u.id}" ${sel}>${u.icon} ${u.monsterName} (${u.baseName}) — New Session</option>`;
+  });
+  welcomeUserSelect.innerHTML = [placeholder, ...opts].join('');
+  welcomeUserSelect.value = selectedHomeUserId || '';
+}
+
+function syncHeaderForSessionState() {
+  const hasSession = Boolean(game.hasActiveSession);
+  if (mainNavTabsEl) mainNavTabsEl.classList.toggle('hidden', !hasSession);
+  if (headerUserControlsEl) headerUserControlsEl.classList.toggle('hidden', !hasSession);
+  if (headerStarCounterEl) headerStarCounterEl.classList.toggle('hidden', !hasSession);
+  if (binderBtn) binderBtn.classList.toggle('hidden', !hasSession);
+  if (!hasSession && levelPillsNav) {
+    levelPillsNav.classList.add('hidden');
+  }
+  if (backToPlayTabBtn) {
+    backToPlayTabBtn.textContent = hasSession ? '🎮 Back to Game' : '🏰 Back to Home Page';
+  }
+}
+
 /**
- * Clicking the Monster High Logo saves the current session and returns to the Haunted Home Page!
+ * Ensures NO previous session exists in the background when the Haunted Home Page is shown.
+ */
+function clearBackgroundSessionAndShowHome(preselectNewUserId = '') {
+  activeAudioToken += 1;
+  sound.stopSpeech();
+  binderModal.classList.add('hidden');
+
+  const snap = game.clearActiveSession();
+
+  if (appTopBar) appTopBar.classList.add('hidden');
+  playTabView.classList.add('hidden');
+  tasksTabView.classList.add('hidden');
+
+  // Wipe background stage DOM so no previous user's card or words sit behind the Home Page
+  phonicGroupsContainer.innerHTML = '';
+  letterBankGrid.innerHTML = '';
+  storyPassageBox.innerHTML = '';
+  storyWordBank.innerHTML = '';
+  cardSvgHolderEl.innerHTML = '';
+
+  selectedHomeUserId = preselectNewUserId || '';
+  pendingStartingLevel = 1;
+  syncStartingLevelButtonsUI();
+  populateHomeUserDropdown(snap);
+
+  if (selectedHomeUserId && !game.hasSavedSession(selectedHomeUserId)) {
+    const userSummary = snap.users.find((u) => u.id === selectedHomeUserId);
+    const nameLabel = userSummary ? userSummary.monsterName : 'this ghoul';
+    if (welcomeLevelBox) welcomeLevelBox.classList.remove('hidden');
+    if (welcomeLevelPickerLabelEl) {
+      welcomeLevelPickerLabelEl.textContent = `🎓 No saved session for ${nameLabel} — Choose Starting Level (1–20):`;
+    }
+    if (welcomePlayerStatusEl) {
+      welcomePlayerStatusEl.textContent = `✨ Choose a starting level below (Level 1: Little Fangs), then click "Enter Monster High!"`;
+    }
+  } else {
+    if (welcomeLevelBox) welcomeLevelBox.classList.add('hidden');
+    if (welcomePlayerStatusEl) {
+      welcomePlayerStatusEl.textContent =
+        'Select a ghoul user to automatically resume your saved session — or choose a starting level if starting fresh!';
+    }
+  }
+
+  activateHomeOminousScene();
+}
+
+/**
+ * Clicking the Monster High Logo saves the current session and returns to the clean Haunted Home Page!
  */
 async function saveSessionAndReturnToHomePage() {
   activeAudioToken += 1;
-  if (typeof window !== 'undefined' && window.speechSynthesis) {
-    window.speechSynthesis.cancel();
-  }
+  sound.stopSpeech();
   binderModal.classList.add('hidden');
 
-  await saveProgressToCloud({ showFeedback: true });
-  const snap = game.getSnapshot();
-  renderTopStats(snap);
-  activateHomeOminousScene();
+  if (game.hasActiveSession) {
+    await saveProgressToCloud({ showFeedback: true });
+  }
+  clearBackgroundSessionAndShowHome('');
 }
 
 // =========================================================================
@@ -262,7 +376,7 @@ function setSaveBadge(text, isOk = false) {
 }
 
 async function saveProgressToCloud({ showFeedback = false } = {}) {
-  const payload = game.exportSaveData(true);
+  const payload = game.exportSaveData(Boolean(game.hasActiveSession));
   saveLocalBackup(payload);
 
   if (showFeedback) {
@@ -296,6 +410,9 @@ async function saveProgressToCloud({ showFeedback = false } = {}) {
     const snap = game.getSnapshot();
     renderTasksUsersRoster(snap);
     renderCustomWordsList(snap);
+    if (!welcomeOverlay.classList.contains('hidden')) {
+      populateHomeUserDropdown(snap);
+    }
   }
 }
 
@@ -305,13 +422,19 @@ async function hydrateFromCloudOnStartup() {
     if (!resp.ok) return;
     const json = await resp.json();
     if (json?.ok && json.state) {
-      const snap = game.importSaveData(json.state);
+      const wasActive = Boolean(game.hasActiveSession);
+      const snap = game.importSaveData(json.state, { resumeActive: wasActive });
       saveLocalBackup(game.exportSaveData(false));
       setSaveBadge(json.backend === 'gcs' ? '☁️ Cloud Synced' : '💾 Ready', true);
-      if (snap.mode === 'story') {
-        renderStoryStage(snap);
+
+      if (wasActive && welcomeOverlay.classList.contains('hidden')) {
+        if (snap.mode === 'story') {
+          renderStoryStage(snap);
+        } else {
+          renderWordStage(snap);
+        }
       } else {
-        renderWordStage(snap);
+        populateHomeUserDropdown(snap);
       }
       renderTasksUsersRoster(snap);
       renderCustomWordsList(snap);
@@ -322,7 +445,8 @@ async function hydrateFromCloudOnStartup() {
 }
 
 window.addEventListener('pagehide', () => {
-  const payload = game.exportSaveData(true);
+  if (!game.hasActiveSession) return;
+  const payload = game.exportSaveData(false);
   saveLocalBackup(payload);
   if (navigator.sendBeacon) {
     const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
@@ -330,20 +454,39 @@ window.addEventListener('pagehide', () => {
   }
 });
 
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden' && game.hasActiveSession) {
+    const payload = game.exportSaveData(false);
+    saveLocalBackup(payload);
+    if (navigator.sendBeacon) {
+      const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+      navigator.sendBeacon('/api/progress', blob);
+    }
+  }
+});
+
 // =========================================================================
 // MAIN NAVIGATION TABS (Play vs Tasks), USERS & CUSTOM WORDS
 // =========================================================================
 function switchMainTab(tabName) {
+  if (tabName === 'play' && !game.hasActiveSession) {
+    clearBackgroundSessionAndShowHome('');
+    return;
+  }
+
   activeMainTab = tabName === 'tasks' ? 'tasks' : 'play';
   const isTasks = activeMainTab === 'tasks';
+
+  if (appTopBar) appTopBar.classList.remove('hidden');
+  syncHeaderForSessionState();
 
   tabPlayBtn.classList.toggle('active', !isTasks);
   tabPlayBtn.setAttribute('aria-selected', String(!isTasks));
   tabTasksBtn.classList.toggle('active', isTasks);
   tabTasksBtn.setAttribute('aria-selected', String(isTasks));
 
-  playTabView.classList.toggle('hidden', isTasks);
-  levelPillsNav.classList.toggle('hidden', isTasks);
+  playTabView.classList.toggle('hidden', isTasks || !game.hasActiveSession);
+  levelPillsNav.classList.toggle('hidden', isTasks || !game.hasActiveSession);
   tasksTabView.classList.toggle('hidden', !isTasks);
 
   if (isTasks) {
@@ -355,34 +498,30 @@ function switchMainTab(tabName) {
 }
 
 function populateUserDropdowns(snapshot) {
-  const activeId = snapshot.user.id;
-  const buildOptionsHtml = (includeAddOption) => {
-    const opts = snapshot.users.map((u) => {
-      const lvlLabel = u.level === 'all' ? 'All Levels' : `Level ${u.level}`;
-      const sel = u.id === activeId ? 'selected' : '';
-      return `<option value="${u.id}" ${sel}>${u.icon} ${u.monsterName} (${u.baseName}) — ${lvlLabel} • ⭐${u.stars}</option>`;
-    });
-    if (includeAddOption) {
-      opts.push(`<option value="__add_new__">➕ Add a new user (Tasks tab)...</option>`);
-    }
-    return opts.join('');
-  };
+  populateHomeUserDropdown(snapshot);
 
-  if (welcomeUserSelect) {
-    welcomeUserSelect.innerHTML = buildOptionsHtml(false);
-    welcomeUserSelect.value = activeId;
-  }
+  const activeId = snapshot.user.id;
+  const activeSummary = snapshot.users.find((u) => u.id === activeId) || snapshot.users[0];
+
   if (topUserSelect) {
-    topUserSelect.innerHTML = buildOptionsHtml(true);
+    const opts = snapshot.users.map((u) => {
+      const sel = u.id === activeId ? 'selected' : '';
+      if (u.hasSavedSession) {
+        const lvlLabel = u.level === 'all' ? 'All Levels' : `Lvl ${u.level}`;
+        return `<option value="${u.id}" ${sel}>${u.icon} ${u.monsterName} (${u.baseName}) — ${lvlLabel} • ⭐${u.stars}</option>`;
+      }
+      return `<option value="${u.id}" ${sel}>${u.icon} ${u.monsterName} (${u.baseName}) — New Session</option>`;
+    });
+    opts.push(`<option value="__add_new__">➕ Add a new user (Tasks tab)...</option>`);
+    topUserSelect.innerHTML = opts.join('');
     topUserSelect.value = activeId;
   }
 
   const activeLvlText = snapshot.level === 'all' ? 'All' : `Lvl ${snapshot.level}`;
-  if (welcomeResumeBtn) {
-    welcomeResumeBtn.textContent = `▶ Resume (${activeLvlText})`;
-  }
   if (topResumeBtn) {
-    topResumeBtn.textContent = `▶ Resume (${activeLvlText})`;
+    topResumeBtn.textContent = activeSummary?.hasSavedSession
+      ? `▶ Resume (${activeLvlText})`
+      : '🎓 Choose Level';
   }
 }
 
@@ -395,16 +534,22 @@ function renderTasksUsersRoster(snapshot) {
     row.className = `tasks-user-card ${u.isActive ? 'active-user-row' : ''}`;
     row.setAttribute('role', 'listitem');
 
-    const lvlDisplay = u.level === 'all' ? 'All Levels' : `Level ${u.level}: ${u.levelName}`;
-    const savedTimeText = u.updatedAt
-      ? `Saved ${new Date(u.updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
-      : 'Ready to start';
+    const lvlDisplay = u.hasSavedSession
+      ? u.level === 'all'
+        ? 'All Levels'
+        : `Level ${u.level}: ${u.levelName}`
+      : 'No saved session yet';
+    const statusChip = u.statusText ? ` • 📍 ${u.statusText}` : '';
+    const savedTimeText =
+      u.hasSavedSession && u.updatedAt
+        ? `Saved ${new Date(u.updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
+        : 'Choose starting level on Home Page';
 
     const infoDiv = document.createElement('div');
     infoDiv.className = 'tasks-user-info';
     infoDiv.innerHTML = `
       <div class="tasks-user-title">${u.icon} ${u.monsterName} <small style="color:#c4b5fd;">(${u.baseName})</small></div>
-      <div class="tasks-user-meta">🎓 ${lvlDisplay} • ⭐ ${u.stars} • 🃏 ${u.unlockedCount}/${snapshot.totalCardsCount}</div>
+      <div class="tasks-user-meta">🎓 ${lvlDisplay}${statusChip} • ⭐ ${u.stars} • 🃏 ${u.unlockedCount}/${snapshot.totalCardsCount} • 👑 ${u.storiesCompletedCount}/${MAX_LEVEL}</div>
       <div class="tasks-user-saved">${u.isActive ? '✨ Active Session • ' : ''}${savedTimeText}</div>
     `;
 
@@ -412,11 +557,20 @@ function renderTasksUsersRoster(snapshot) {
     resumeBtn.type = 'button';
     resumeBtn.className = 'resume-pill-btn user-resume-btn';
     resumeBtn.dataset.resumeUserId = u.id;
-    resumeBtn.textContent = '▶ Resume';
-    resumeBtn.title = `Resume ${u.monsterName} at ${lvlDisplay}`;
-    resumeBtn.addEventListener('click', () => {
-      handleResumeUser(u.id);
-    });
+    if (u.hasSavedSession) {
+      resumeBtn.textContent = `▶ Resume (L${u.level === 'all' ? 'All' : u.level})`;
+      resumeBtn.title = `Resume ${u.monsterName} at ${lvlDisplay}${statusChip}`;
+      resumeBtn.addEventListener('click', () => {
+        handleResumeUser(u.id, false);
+      });
+    } else {
+      resumeBtn.textContent = '🎓 Choose Level';
+      resumeBtn.title = `Choose a starting level for ${u.monsterName}`;
+      resumeBtn.addEventListener('click', () => {
+        sound.playPop(540);
+        clearBackgroundSessionAndShowHome(u.id);
+      });
+    }
 
     row.appendChild(infoDiv);
     row.appendChild(resumeBtn);
@@ -430,7 +584,7 @@ function renderCustomWordsList(snapshot) {
   customWordsListEl.innerHTML = '';
 
   if (words.length === 0) {
-    customWordsListEl.innerHTML = `<p class="tasks-subtext" style="grid-column: 1 / -1;">No custom words added yet. Parents &amp; admins can add custom words above for any level (1–10)!</p>`;
+    customWordsListEl.innerHTML = `<p class="tasks-subtext" style="grid-column: 1 / -1;">No custom words added yet. Parents &amp; admins can add custom words above for any level (1–${MAX_LEVEL})!</p>`;
     return;
   }
 
@@ -460,6 +614,11 @@ function renderCustomWordsList(snapshot) {
     playWordBtn.className = 'resume-pill-btn compact-resume-btn';
     playWordBtn.textContent = '▶ Practice';
     playWordBtn.addEventListener('click', () => {
+      if (!game.hasActiveSession) {
+        sound.playGentleTryAgain();
+        customWordFeedbackEl.textContent = `👆 Return to the Home Page and select a Ghoul User first to practice "${card.word}"!`;
+        return;
+      }
       sound.playPop(560);
       switchMainTab('play');
       const roundSnap = game.startCardRound(card);
@@ -475,7 +634,9 @@ function renderCustomWordsList(snapshot) {
       game.removeCustomWord(card.id);
       saveProgressToCloud({ showFeedback: true });
       const nextSnap = game.getSnapshot();
-      renderTopStats(nextSnap);
+      if (game.hasActiveSession) {
+        renderTopStats(nextSnap);
+      }
       renderCustomWordsList(nextSnap);
     });
 
@@ -495,23 +656,28 @@ function updateMonsterPreview() {
   if (previewMonsterTitleEl) previewMonsterTitleEl.textContent = profile.title;
 }
 
+function startOrResumeSelectedUser(userId, startingLevel = null) {
+  const snap = game.startUserSession(userId, startingLevel);
+  switchMainTab('play');
+  saveProgressToCloud({ showFeedback: false });
+  presentNewState(snap);
+}
+
 function handleResumeUser(userId, useCreakingDoor = false) {
-  const executeResume = () => {
-    switchMainTab('play');
-    const snap = game.resumeUser(userId);
-    saveProgressToCloud({ showFeedback: false });
-    presentNewState(snap);
-  };
+  if (!game.hasSavedSession(userId)) {
+    clearBackgroundSessionAndShowHome(userId);
+    return;
+  }
 
   if (useCreakingDoor && !welcomeOverlay.classList.contains('hidden')) {
-    openCreakingCastleDoorsAndEnter(executeResume);
+    openCreakingCastleDoorsAndEnter(() => startOrResumeSelectedUser(userId, null));
     return;
   }
 
   sound.stopHomeOminousAmbience();
   sound.playSuccessChime();
   welcomeOverlay.classList.add('hidden');
-  executeResume();
+  startOrResumeSelectedUser(userId, null);
 }
 
 function syncVoiceButtonsUI() {
@@ -532,7 +698,7 @@ function syncLevelControls(snapshot) {
     btn.classList.toggle('active', isActive);
     btn.setAttribute('aria-pressed', String(isActive));
     const numLvl = Number(btn.dataset.level);
-    if (btn.classList.contains('pill-btn') && numLvl >= 1 && numLvl <= 10) {
+    if (btn.classList.contains('pill-btn') && numLvl >= 1 && numLvl <= MAX_LEVEL) {
       btn.classList.toggle('story-beaten', beatenSet.has(numLvl));
     }
   });
@@ -693,6 +859,7 @@ function renderPhonicGroupsAndSpaces(snapshot, wrongGroupIndices = []) {
         if (slot.isCursor && slot.enteredChar) {
           const nextSnap = game.clearSlot(slot.flatIndex);
           renderWordStage(nextSnap);
+          scheduleAutoSave();
         } else {
           const nextSnap = game.setCursor(slot.flatIndex);
           renderWordStage(nextSnap);
@@ -868,6 +1035,7 @@ function handleAddLetter(letterChar, targetSlotIndex = null) {
   clearRetryEncourageHighlights();
   const res = game.addLetter(letterChar, targetSlotIndex);
   renderWordStage(res.snapshot);
+  scheduleAutoSave();
   if (res.status === 'word-ready-to-check') {
     coachMessageEl.textContent =
       'All spaces filled! Now click the glowing word you made to check if the spelling is okay!';
@@ -883,6 +1051,9 @@ function renderWordStage(snapshot, wrongGroupIndices = []) {
   renderCard(snapshot);
   renderPhonicGroupsAndSpaces(snapshot, wrongGroupIndices);
   renderLetterBank(snapshot);
+  if (snapshot.card) {
+    sound.prefetchCard(snapshot.card);
+  }
 }
 
 async function playFullWordAndPhonicGroups(card, token) {
@@ -1063,14 +1234,14 @@ function renderStoryStage(snapshot) {
     storyBankPanel.classList.add('hidden');
     storyCompletePanel.classList.remove('hidden');
 
-    const nextLvl = storyView.level < 10 ? storyView.level + 1 : null;
+    const nextLvl = storyView.level < MAX_LEVEL ? storyView.level + 1 : null;
     storyCompleteTitleEl.textContent =
-      storyView.level === 10
-        ? `👑 Monster High Level 10 Grand Champion, ${snapshot.user.monsterName}!`
+      storyView.level === MAX_LEVEL
+        ? `💎 Monster High Level ${MAX_LEVEL} Supreme Champion, ${snapshot.user.monsterName}!`
         : `🎉 Level ${storyView.level} Story Complete!`;
     storyCompleteDetailEl.textContent = nextLvl
       ? `Freaky-fab reading! You unlocked +3 ⭐ Bonus Stars — ready for Level ${nextLvl}?`
-      : `You conquered all 10 Monster High levels and stories! (+3 ⭐ Bonus Stars!)`;
+      : `You conquered all ${MAX_LEVEL} Monster High levels and stories! (+3 ⭐ Bonus Stars!)`;
     nextLevelBtn.textContent = nextLvl ? `Go to Level ${nextLvl} ➡️` : 'Replay Level 1 🔄';
     nextLevelBtn.dataset.nextLevel = String(nextLvl || 1);
     return;
@@ -1362,13 +1533,59 @@ welcomeOpenTasksBtn.addEventListener('click', () => {
 
 welcomeUserSelect.addEventListener('change', () => {
   const uid = welcomeUserSelect.value;
+  selectedHomeUserId = uid;
+
+  if (!uid) {
+    if (welcomeLevelBox) welcomeLevelBox.classList.add('hidden');
+    if (welcomePlayerStatusEl) {
+      welcomePlayerStatusEl.textContent =
+        'Select a ghoul user to automatically resume your saved session — or choose a starting level if starting fresh!';
+    }
+    return;
+  }
+
+  const snap = game.getSnapshot();
+  const userSummary = snap.users.find((u) => u.id === uid);
+
+  if (game.hasSavedSession(uid)) {
+    if (welcomeLevelBox) welcomeLevelBox.classList.add('hidden');
+    if (welcomePlayerStatusEl && userSummary) {
+      const lvlLabel =
+        userSummary.level === 'all'
+          ? 'All Levels'
+          : `Level ${userSummary.level} (${userSummary.levelName})`;
+      welcomePlayerStatusEl.textContent = `✨ Resuming ${userSummary.monsterName} at ${lvlLabel}...`;
+    }
+    openCreakingCastleDoorsAndEnter(() => {
+      startOrResumeSelectedUser(uid, null);
+    });
+    return;
+  }
+
+  // No saved session for this user — let them choose their starting level!
   sound.playPop(560);
-  const snap = game.resumeUser(uid);
-  renderTopStats(snap);
+  pendingStartingLevel = 1;
+  syncStartingLevelButtonsUI();
+  if (welcomeLevelBox) welcomeLevelBox.classList.remove('hidden');
+  if (welcomeLevelPickerLabelEl && userSummary) {
+    welcomeLevelPickerLabelEl.textContent = `🎓 No saved session for ${userSummary.monsterName} — Choose Starting Level (1–20):`;
+  }
+  if (welcomePlayerStatusEl) {
+    welcomePlayerStatusEl.textContent =
+      '✨ Choose your starting level below (Level 1: Little Fangs), then click "Enter Monster High!"';
+  }
 });
 
-welcomeResumeBtn.addEventListener('click', () => {
-  handleResumeUser(welcomeUserSelect.value, true);
+startingLevelBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    pendingStartingLevel = Number(btn.dataset.startingLevel) || 1;
+    sound.playPop(540);
+    syncStartingLevelButtonsUI();
+    const cfg = LEVEL_CONFIG[pendingStartingLevel] || LEVEL_CONFIG[1];
+    if (welcomePlayerStatusEl) {
+      welcomePlayerStatusEl.textContent = `🎓 Starting at Level ${cfg.level} (${cfg.name}) — click "Enter Monster High!" to begin!`;
+    }
+  });
 });
 
 topUserSelect.addEventListener('change', () => {
@@ -1417,9 +1634,10 @@ addUserForm.addEventListener('submit', (e) => {
   if (!rawName) return;
 
   const chosenMonsterName = previewMonsterNameEl.textContent;
-  const { createdUser, snapshot } = game.addUserFromName(rawName, {
+  const { createdUser } = game.addUserFromName(rawName, {
     variantOffset: nameVariantOffset,
-    customMonsterName: chosenMonsterName
+    customMonsterName: chosenMonsterName,
+    autoStart: false
   });
 
   newUserNameInput.value = '';
@@ -1429,9 +1647,8 @@ addUserForm.addEventListener('submit', (e) => {
   spawnConfetti();
   saveProgressToCloud({ showFeedback: true });
 
-  switchMainTab('play');
-  sound.speak(createdUser.greeting, { rate: 0.9 });
-  presentNewState(snapshot);
+  // Return to Haunted Home Page with the new user selected so they can choose their starting level!
+  clearBackgroundSessionAndShowHome(createdUser.id);
 });
 
 // Parent & Admin Custom Word Builder Events
@@ -1480,7 +1697,9 @@ addCustomWordForm.addEventListener('submit', (e) => {
     saveProgressToCloud({ showFeedback: true });
 
     const snap = game.getSnapshot();
-    renderTopStats(snap);
+    if (game.hasActiveSession) {
+      renderTopStats(snap);
+    }
     renderCustomWordsList(snap);
   } catch (err) {
     sound.playGentleTryAgain();
@@ -1490,16 +1709,12 @@ addCustomWordForm.addEventListener('submit', (e) => {
 
 levelBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
+    if (!game.hasActiveSession) return;
     const rawLvl = btn.dataset.level;
     const nextLevel = rawLvl === 'all' ? 'all' : Number(rawLvl);
     sound.playPop(560);
     const snap = game.setLevel(nextLevel);
     saveProgressToCloud({ showFeedback: false });
-
-    if (!welcomeOverlay.classList.contains('hidden')) {
-      renderTopStats(snap);
-      return;
-    }
 
     switchMainTab('play');
     presentNewState(snap);
@@ -1512,6 +1727,10 @@ voiceGenderBtns.forEach((btn) => {
     sound.setVoiceGender(gender);
     syncVoiceButtonsUI();
     sound.playPop(gender === 'female' ? 640 : 440);
+    const snap = game.getSnapshot();
+    if (game.hasActiveSession && snap && snap.card) {
+      sound.prefetchCard(snap.card);
+    }
     if (welcomeOverlay.classList.contains('hidden')) {
       sound.speak(
         gender === 'female'
@@ -1524,10 +1743,27 @@ voiceGenderBtns.forEach((btn) => {
 });
 
 startGameBtn.addEventListener('click', () => {
+  const uid = welcomeUserSelect.value;
+  if (!uid) {
+    sound.playGentleTryAgain();
+    if (welcomePlayerStatusEl) {
+      welcomePlayerStatusEl.textContent =
+        '👆 Please select your Ghoul User above first (or click Tasks to add a new ghoul)!';
+    }
+    welcomeUserSelect.focus();
+    return;
+  }
+
+  if (game.hasSavedSession(uid)) {
+    openCreakingCastleDoorsAndEnter(() => {
+      startOrResumeSelectedUser(uid, null);
+    });
+    return;
+  }
+
+  const chosenLvl = pendingStartingLevel || 1;
   openCreakingCastleDoorsAndEnter(() => {
-    switchMainTab('play');
-    const snap = game.getSnapshot();
-    presentNewState(snap);
+    startOrResumeSelectedUser(uid, chosenLvl);
   });
 });
 
@@ -1561,6 +1797,7 @@ backspaceLetterBtn.addEventListener('click', () => {
   clearRetryEncourageHighlights();
   const snap = game.backspace();
   renderWordStage(snap);
+  scheduleAutoSave();
 });
 
 clearLettersBtn.addEventListener('click', () => {
@@ -1568,6 +1805,7 @@ clearLettersBtn.addEventListener('click', () => {
   clearRetryEncourageHighlights();
   const snap = game.clearAllLetters();
   renderWordStage(snap);
+  scheduleAutoSave();
 });
 
 replayBlendBtn.addEventListener('click', () => {
@@ -1656,6 +1894,7 @@ window.addEventListener('keydown', (e) => {
     sound.playPop(420);
     clearRetryEncourageHighlights();
     renderWordStage(game.backspace());
+    scheduleAutoSave();
   } else if (e.key === 'ArrowLeft') {
     e.preventDefault();
     renderWordStage(game.setCursor(Math.max(0, snap.wordView.cursorIndex - 1)));
@@ -1705,12 +1944,8 @@ binderModal.addEventListener('click', (e) => {
   }
 });
 
-// Initialize Startup State & Run Haunted Home Page Scene!
+// Initialize Startup State & Run Clean Haunted Home Page Scene (No Background Session)!
 syncVoiceButtonsUI();
 updateMonsterPreview();
-const initialSnap = game.resumeUser(game.getCurrentUser().id);
-renderWordStage(initialSnap);
-renderTasksUsersRoster(initialSnap);
-renderCustomWordsList(initialSnap);
-activateHomeOminousScene();
+clearBackgroundSessionAndShowHome('');
 hydrateFromCloudOnStartup();

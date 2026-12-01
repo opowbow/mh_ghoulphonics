@@ -1,7 +1,9 @@
-// Monster High GhoulPhonics Web Speech API Reader (with Female / Male Voice Selection)
-// + Aeroacoustic Cascade/Parallel Klatt Vocal-Tract Synthesizer for Pure Phonemes, Blends & Short Vowels
-//   (zero "-uh" schwa on consonants, zero letter-spelling glitches!)
-// + Full-Word -> Phonetic-Group Sequence Playback & Spooky-Fab Sound Effects
+// Monster High GhoulPhonics Audio Engine:
+// - Neural Azure AI Speech (`en-US` IPA <phoneme> + 48kHz MP3) with multi-layer client & server caching
+// - Automatic offline fallback to Web Speech API + Aeroacoustic Klatt Vocal-Tract Synthesizer
+// - Full-Word -> Phonetic-Group Sequence Playback & Spooky-Fab Sound Effects
+
+import { canonicalizeTtsSpec } from './phonics-ipa.js';
 
 const VOICE_STORAGE_KEY = 'monsterhigh_voice_gender_v1';
 
@@ -73,7 +75,15 @@ export function selectBestVoiceForGender(voices, gender = 'female') {
   return { voice: pool[0], matchedNativeGender: false };
 }
 
-function klattAllPoleResonator(input, sampleRate, freqStart, freqEnd, bwStart, bwEnd = bwStart) {
+function klattAllPoleResonator(
+  input,
+  sampleRate,
+  freqStart,
+  freqEnd,
+  bwStart,
+  bwEnd = bwStart,
+  glideProfile = null
+) {
   const n = input.length;
   const out = new Float32Array(n);
   let y1 = 0;
@@ -83,7 +93,19 @@ function klattAllPoleResonator(input, sampleRate, freqStart, freqEnd, bwStart, b
   const maxFreq = sampleRate * 0.44;
 
   for (let i = 0; i < n; i++) {
-    const t = n > 1 ? i / (n - 1) : 0;
+    const rawT = n > 1 ? i / (n - 1) : 0;
+    let t = rawT;
+    if (glideProfile) {
+      const { holdStart = 0.26, reachEnd = 0.72 } = glideProfile;
+      if (rawT <= holdStart) {
+        t = 0;
+      } else if (rawT >= reachEnd) {
+        t = 1;
+      } else {
+        const span = Math.max(0.01, reachEnd - holdStart);
+        t = 0.5 * (1 - Math.cos((Math.PI * (rawT - holdStart)) / span));
+      }
+    }
     const f = Math.min(maxFreq, Math.max(90, freqStart + (freqEnd - freqStart) * t));
     const bw = Math.max(55, bwStart + (bwEnd - bwStart) * t);
     const r = Math.exp(negPiOverSr * bw);
@@ -241,25 +263,28 @@ function makeRosenbergGlottalSource(len, sampleRate, gender = 'female') {
   return src;
 }
 
-function cascadeVoicedFormants(len, sampleRate, gender, formants, vtScale) {
+function cascadeVoicedFormants(len, sampleRate, gender, formants, vtScale, glideProfile = null) {
   const glottal = makeRosenbergGlottalSource(len, sampleRate, gender);
   const [f1, f2, f3, f4] = formants;
-  let sig = klattAllPoleResonator(glottal, sampleRate, f1[0] * vtScale, f1[1] * vtScale, f1[2], f1[3] ?? f1[2]);
-  sig = klattAllPoleResonator(sig, sampleRate, f2[0] * vtScale, f2[1] * vtScale, f2[2], f2[3] ?? f2[2]);
-  sig = klattAllPoleResonator(sig, sampleRate, f3[0] * vtScale, f3[1] * vtScale, f3[2], f3[3] ?? f3[2]);
-  sig = klattAllPoleResonator(sig, sampleRate, f4[0] * vtScale, f4[1] * vtScale, f4[2], f4[3] ?? f4[2]);
+  let sig = klattAllPoleResonator(glottal, sampleRate, f1[0] * vtScale, f1[1] * vtScale, f1[2], f1[3] ?? f1[2], glideProfile);
+  sig = klattAllPoleResonator(sig, sampleRate, f2[0] * vtScale, f2[1] * vtScale, f2[2], f2[3] ?? f2[2], glideProfile);
+  sig = klattAllPoleResonator(sig, sampleRate, f3[0] * vtScale, f3[1] * vtScale, f3[2], f3[3] ?? f3[2], glideProfile);
+  sig = klattAllPoleResonator(sig, sampleRate, f4[0] * vtScale, f4[1] * vtScale, f4[2], f4[3] ?? f4[2], glideProfile);
   return sig;
 }
 
+const DIPHTHONG_GLIDE_PROFILE = { holdStart: 0.26, reachEnd: 0.72 };
+
 const VOICED_FORMANT_TABLE = {
-  // Pure short vowels & diphthongs
+  // Pure short vowels & diphthongs (au & oy reach & sustain full rounded/palatal w/y off-glides!)
   short_a: { dur: 0.25, peak: 0.84, formants: [[680, 660, 90], [1740, 1700, 110], [2440, 2420, 150], [3450, 3450, 220]] },
   short_e: { dur: 0.24, peak: 0.84, formants: [[540, 525, 85], [1850, 1820, 105], [2490, 2470, 150], [3450, 3450, 220]] },
   short_i: { dur: 0.23, peak: 0.84, formants: [[400, 390, 80], [1990, 1960, 105], [2560, 2540, 150], [3480, 3480, 220]] },
   short_o: { dur: 0.25, peak: 0.84, formants: [[720, 700, 90], [1120, 1090, 100], [2440, 2420, 150], [3400, 3400, 220]] },
   short_u: { dur: 0.24, peak: 0.84, formants: [[630, 615, 85], [1210, 1190, 100], [2400, 2390, 150], [3400, 3400, 220]] },
-  au:      { dur: 0.30, peak: 0.86, formants: [[730, 430, 90], [1260, 860, 105], [2440, 2380, 155], [3420, 3400, 220]] },
-  long_oo: { dur: 0.28, peak: 0.85, formants: [[320, 300, 75], [920, 840, 95], [2280, 2250, 145], [3350, 3350, 210]] },
+  au:      { dur: 0.36, peak: 0.88, glideProfile: DIPHTHONG_GLIDE_PROFILE, formants: [[760, 285, 90, 72], [1350, 650, 105, 90], [2450, 2220, 155, 145], [3420, 3340, 220, 210]] },
+  oy:      { dur: 0.36, peak: 0.88, glideProfile: DIPHTHONG_GLIDE_PROFILE, formants: [[540, 280, 88, 74], [880, 2200, 100, 105], [2420, 2940, 155, 165], [3400, 3520, 220, 220]] },
+  long_oo: { dur: 0.30, peak: 0.85, formants: [[320, 285, 75], [900, 690, 95], [2280, 2220, 145], [3350, 3330, 210]] },
   // Pure sonorants & voiced continuants (zero schwa!)
   m:  { dur: 0.26, peak: 0.78, formants: [[260, 260, 70], [1050, 1050, 180], [2200, 2200, 240], [3200, 3200, 300]] },
   n:  { dur: 0.26, peak: 0.78, formants: [[270, 270, 70], [1480, 1480, 180], [2480, 2480, 240], [3350, 3350, 300]] },
@@ -298,6 +323,12 @@ const COMPOSITE_CLUSTERS = {
   pr: ['p', 'r']
 };
 
+const NEURAL_CLUSTER_COMPONENTS = {
+  ...COMPOSITE_CLUSTERS,
+  sp: ['s', 'p'],
+  st: ['s', 't']
+};
+
 export const SUPPORTED_PURE_PHONEMES = new Set([
   's', 'sh', 'f', 'th', 'h', 'p', 't', 'k', 'ch', 'sp', 'st',
   ...Object.keys(VOICED_FORMANT_TABLE),
@@ -332,7 +363,14 @@ export function synthesizeRealisticPhonemeSamples(phonemeId, sampleRate = 44100,
   if (VOICED_FORMANT_TABLE[phonemeId]) {
     const spec = VOICED_FORMANT_TABLE[phonemeId];
     const totalSamples = Math.floor(sampleRate * spec.dur);
-    const sig = cascadeVoicedFormants(totalSamples, sampleRate, gender, spec.formants, vtScale);
+    const sig = cascadeVoicedFormants(
+      totalSamples,
+      sampleRate,
+      gender,
+      spec.formants,
+      vtScale,
+      spec.glideProfile || null
+    );
     const att = Math.max(1, Math.floor(0.025 * sampleRate));
     const rel = Math.max(1, Math.floor(0.055 * sampleRate));
     for (let i = 0; i < totalSamples; i++) {
@@ -863,7 +901,7 @@ export function synthesizeRealisticPhonemeSamples(phonemeId, sampleRate = 44100,
 }
 
 export class SoundController {
-  constructor() {
+  constructor({ fetchImpl = null, baseUrl = '' } = {}) {
     this.muted = false;
     this.speechRate = 0.84;
     this.voiceGender = this._loadSavedGender();
@@ -871,6 +909,18 @@ export class SoundController {
     this.matchedNativeGender = false;
     this.audioCtx = null;
     this.phonemeBufferCache = new Map();
+
+    // Neural Azure TTS client-side caches (raw MP3 bytes + decoded Web Audio buffers)
+    this.fetchImpl =
+      fetchImpl || (typeof globalThis.fetch === 'function' ? globalThis.fetch.bind(globalThis) : null);
+    this.baseUrl = baseUrl;
+    this.ttsBytesCache = new Map();
+    this.ttsBytesInFlight = new Map();
+    this.ttsAudioBufferCache = new Map();
+    this._ttsStatusPromise = null;
+    this._ttsServerEnabled = null;
+    this._activeNeuralSource = null;
+    this._activeNeuralResolve = null;
 
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       this._pickVoice();
@@ -938,6 +988,299 @@ export class SoundController {
     return this.audioCtx;
   }
 
+  stopSpeech() {
+    if (this._activeNeuralSource) {
+      const src = this._activeNeuralSource;
+      const done = this._activeNeuralResolve;
+      this._activeNeuralSource = null;
+      this._activeNeuralResolve = null;
+      try {
+        src.onended = null;
+        src.stop();
+      } catch {
+        // Ignore already stopped source
+      }
+      if (done) done();
+    }
+    if (typeof window !== 'undefined' && window.speechSynthesis) {
+      window.speechSynthesis.cancel();
+    }
+  }
+
+  async _isNeuralTtsAvailable() {
+    if (this._ttsServerEnabled !== null) return this._ttsServerEnabled;
+    if (!this.fetchImpl || (typeof window === 'undefined' && !this.baseUrl)) {
+      this._ttsServerEnabled = false;
+      return false;
+    }
+    if (!this._ttsStatusPromise) {
+      this._ttsStatusPromise = this.fetchImpl(`${this.baseUrl}/api/tts/status`, {
+        cache: 'no-store'
+      })
+        .then(async (resp) => {
+          if (!resp.ok) return false;
+          const data = await resp.json();
+          return Boolean(data && data.enabled);
+        })
+        .catch(() => false)
+        .then((enabled) => {
+          this._ttsServerEnabled = enabled;
+          return enabled;
+        });
+    }
+    return this._ttsStatusPromise;
+  }
+
+  async fetchNeuralTtsBytes({ mode = 'text', phonemeId = '', text = '', gender = this.voiceGender } = {}) {
+    const enabled = await this._isNeuralTtsAvailable();
+    if (!enabled || !this.fetchImpl) return null;
+
+    const spec = canonicalizeTtsSpec({ mode, phonemeId, text, gender });
+    const memKey = spec.cacheIdentity;
+
+    if (this.ttsBytesCache.has(memKey)) {
+      return this.ttsBytesCache.get(memKey);
+    }
+    if (this.ttsBytesInFlight.has(memKey)) {
+      return this.ttsBytesInFlight.get(memKey);
+    }
+
+    const reqPromise = (async () => {
+      try {
+        let resp;
+        if (spec.text.length <= 180) {
+          const qs = new URLSearchParams({
+            mode: spec.mode,
+            gender: spec.gender
+          });
+          if (spec.phonemeId) qs.set('id', spec.phonemeId);
+          if (spec.text) qs.set('text', spec.text);
+          resp = await this.fetchImpl(`${this.baseUrl}/api/tts?${qs.toString()}`);
+        } else {
+          resp = await this.fetchImpl(`${this.baseUrl}/api/tts`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              mode: spec.mode,
+              phonemeId: spec.phonemeId,
+              text: spec.text,
+              gender: spec.gender
+            })
+          });
+        }
+        if (!resp.ok) return null;
+        const arrayBuf = await resp.arrayBuffer();
+        if (!arrayBuf || arrayBuf.byteLength === 0) return null;
+        this.ttsBytesCache.set(memKey, arrayBuf);
+        return arrayBuf;
+      } catch {
+        return null;
+      } finally {
+        this.ttsBytesInFlight.delete(memKey);
+      }
+    })();
+
+    this.ttsBytesInFlight.set(memKey, reqPromise);
+    return reqPromise;
+  }
+
+  _trimSilenceFromBuffer(ctx, buffer, { leadSec = 0.02, tailSec = 0.075 } = {}) {
+    try {
+      if (!buffer || buffer.numberOfChannels < 1 || typeof ctx.createBuffer !== 'function') {
+        return buffer;
+      }
+      const data = buffer.getChannelData(0);
+      const sr = buffer.sampleRate;
+      const threshold = 0.0018;
+      let start = 0;
+      while (start < data.length && Math.abs(data[start]) < threshold) start++;
+      let end = data.length - 1;
+      while (end > start && Math.abs(data[end]) < threshold) end--;
+      if (start >= end) return buffer;
+
+      const padLead = Math.floor(leadSec * sr);
+      const padTail = Math.floor(tailSec * sr);
+      const sliceStart = Math.max(0, start - padLead);
+      const sliceEnd = Math.min(data.length, end + padTail);
+      if (sliceStart === 0 && sliceEnd === data.length) return buffer;
+
+      const trimmed = ctx.createBuffer(buffer.numberOfChannels, sliceEnd - sliceStart, sr);
+      for (let ch = 0; ch < buffer.numberOfChannels; ch++) {
+        trimmed.getChannelData(ch).set(buffer.getChannelData(ch).subarray(sliceStart, sliceEnd));
+      }
+      return trimmed;
+    } catch {
+      return buffer;
+    }
+  }
+
+  _mergeClusterBuffers(ctx, bufA, bufB) {
+    if (!bufA || !bufB || typeof ctx.createBuffer !== 'function') return null;
+    const trimA = this._trimSilenceFromBuffer(ctx, bufA, { leadSec: 0.018, tailSec: 0.006 });
+    const trimB = this._trimSilenceFromBuffer(ctx, bufB, { leadSec: 0.004, tailSec: 0.065 });
+    const sr = ctx.sampleRate;
+    const overlap = Math.min(
+      Math.floor(0.026 * sr),
+      Math.floor(trimA.length * 0.25),
+      Math.floor(trimB.length * 0.25)
+    );
+    const totalLen = Math.max(1, trimA.length + trimB.length - overlap);
+    const merged = ctx.createBuffer(1, totalLen, sr);
+    const out = merged.getChannelData(0);
+    const chA = trimA.getChannelData(0);
+    const chB = trimB.getChannelData(0);
+
+    out.set(chA, 0);
+    const offsetB = trimA.length - overlap;
+    for (let i = 0; i < chB.length; i++) {
+      let wA = 1.0;
+      let wB = 1.0;
+      if (i < overlap && overlap > 1) {
+        const u = i / (overlap - 1);
+        wA = Math.cos(u * Math.PI * 0.5);
+        wB = Math.sin(u * Math.PI * 0.5);
+        out[offsetB + i] = out[offsetB + i] * wA + chB[i] * wB;
+      } else {
+        out[offsetB + i] += chB[i];
+      }
+    }
+
+    let maxAbs = 0;
+    for (let i = 0; i < out.length; i++) {
+      const a = Math.abs(out[i]);
+      if (a > maxAbs) maxAbs = a;
+    }
+    if (maxAbs > 0.94) {
+      const sc = 0.9 / maxAbs;
+      for (let i = 0; i < out.length; i++) out[i] *= sc;
+    }
+    return merged;
+  }
+
+  async _getDecodedNeuralBuffer(ctx, req) {
+    const gender = req.gender || this.voiceGender;
+    const spec = canonicalizeTtsSpec({ ...req, gender });
+    const clusterKeyCandidate =
+      spec.mode === 'phoneme' || spec.mode === 'part'
+        ? spec.phonemeId || spec.text.toLowerCase()
+        : '';
+    const clusterParts = NEURAL_CLUSTER_COMPONENTS[clusterKeyCandidate];
+
+    if (clusterParts && typeof ctx.createBuffer === 'function') {
+      const clusterBufKey = `${ctx.sampleRate}|cluster|${gender}|${clusterKeyCandidate}`;
+      if (this.ttsAudioBufferCache.has(clusterBufKey)) {
+        return this.ttsAudioBufferCache.get(clusterBufKey);
+      }
+      const [firstId, secondId] = clusterParts;
+      const [bufA, bufB] = await Promise.all([
+        this._getDecodedNeuralBuffer(ctx, { mode: 'phoneme', phonemeId: firstId, text: firstId, gender }),
+        this._getDecodedNeuralBuffer(ctx, { mode: 'phoneme', phonemeId: secondId, text: secondId, gender })
+      ]);
+      const merged = this._mergeClusterBuffers(ctx, bufA, bufB);
+      if (merged) {
+        this.ttsAudioBufferCache.set(clusterBufKey, merged);
+        return merged;
+      }
+    }
+
+    const bufKey = `${ctx.sampleRate}|${spec.cacheIdentity}`;
+    if (this.ttsAudioBufferCache.has(bufKey)) {
+      return this.ttsAudioBufferCache.get(bufKey);
+    }
+
+    const bytes = await this.fetchNeuralTtsBytes(spec);
+    if (!bytes) return null;
+
+    try {
+      // Slice a copy because decodeAudioData detaches the passed ArrayBuffer in browsers
+      const rawDecoded = await ctx.decodeAudioData(bytes.slice(0));
+      const decoded = this._trimSilenceFromBuffer(ctx, rawDecoded);
+      this.ttsAudioBufferCache.set(bufKey, decoded);
+      return decoded;
+    } catch {
+      return null;
+    }
+  }
+
+  async _playNeuralRequest(req, { cancelPrevious = false } = {}) {
+    if (this.muted) return true;
+    const ctx = this._ensureAudioCtx();
+    if (!ctx) return false;
+
+    if (cancelPrevious) {
+      this.stopSpeech();
+    }
+
+    const audioBuffer = await this._getDecodedNeuralBuffer(ctx, req);
+    if (!audioBuffer) return false;
+    if (this.muted) return true;
+
+    return new Promise((resolve) => {
+      const src = ctx.createBufferSource();
+      src.buffer = audioBuffer;
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(1.0, ctx.currentTime);
+      src.connect(gain);
+      gain.connect(ctx.destination);
+
+      let settled = false;
+      const finish = () => {
+        if (settled) return;
+        settled = true;
+        if (this._activeNeuralSource === src) {
+          this._activeNeuralSource = null;
+          this._activeNeuralResolve = null;
+        }
+        resolve(true);
+      };
+
+      this._activeNeuralSource = src;
+      this._activeNeuralResolve = finish;
+      src.onended = finish;
+      src.start(0);
+    });
+  }
+
+  /**
+   * Prefetches and caches neural audio for a word and all its phonic pods in parallel
+   * so clicking any sound pod plays instantaneously with zero network delay.
+   */
+  prefetchWordAndParts(fullWordTts, parts = []) {
+    if (this.muted) return Promise.resolve();
+    const gender = this.voiceGender;
+    const jobs = [];
+    if (fullWordTts) {
+      jobs.push(this.fetchNeuralTtsBytes({ mode: 'text', text: fullWordTts, gender }));
+    }
+    for (const part of parts || []) {
+      if (!part) continue;
+      const clusterKey = part.phoneme || (part.tts || part.text || '').toLowerCase();
+      const clusterParts = NEURAL_CLUSTER_COMPONENTS[clusterKey];
+      if (clusterParts) {
+        jobs.push(
+          this.fetchNeuralTtsBytes({ mode: 'phoneme', phonemeId: clusterParts[0], text: clusterParts[0], gender }),
+          this.fetchNeuralTtsBytes({ mode: 'phoneme', phonemeId: clusterParts[1], text: clusterParts[1], gender })
+        );
+      } else {
+        jobs.push(
+          this.fetchNeuralTtsBytes({
+            mode: part.phoneme ? 'phoneme' : 'part',
+            phonemeId: part.phoneme || '',
+            text: part.tts || part.text || '',
+            gender
+          })
+        );
+      }
+    }
+    return Promise.all(jobs).catch(() => {});
+  }
+
+  prefetchCard(card) {
+    if (!card) return Promise.resolve();
+    return this.prefetchWordAndParts(card.wordTts || card.word, card.parts || []);
+  }
+
   _getPhonemeBuffer(ctx, phonemeId) {
     const key = `${ctx.sampleRate}:${this.voiceGender}:${phonemeId}`;
     if (this.phonemeBufferCache.has(key)) {
@@ -950,7 +1293,7 @@ export class SoundController {
     return buffer;
   }
 
-  playPurePhoneme(phonemeId) {
+  _playKlattPhoneme(phonemeId) {
     const ctx = this._ensureAudioCtx();
     if (!ctx) return Promise.resolve();
 
@@ -969,26 +1312,48 @@ export class SoundController {
     });
   }
 
-  speakPart(part, options = {}) {
-    if (!part) return Promise.resolve();
+  async playPurePhoneme(phonemeId, { cancelPrevious = false } = {}) {
+    if (this.muted) return;
+    const playedNeural = await this._playNeuralRequest(
+      { mode: 'phoneme', phonemeId, text: phonemeId, gender: this.voiceGender },
+      { cancelPrevious }
+    );
+    if (playedNeural) return;
+    await this._playKlattPhoneme(phonemeId);
+  }
+
+  async speakPart(part, options = {}) {
+    if (!part || this.muted) return;
+    const cancelPrevious = options.cancelPrevious !== false;
+
+    const playedNeural = await this._playNeuralRequest(
+      {
+        mode: part.phoneme ? 'phoneme' : 'part',
+        phonemeId: part.phoneme || '',
+        text: part.tts || part.text || '',
+        gender: this.voiceGender
+      },
+      { cancelPrevious }
+    );
+    if (playedNeural) return;
+
     if (part.phoneme) {
-      if (options.cancelPrevious !== false && typeof window !== 'undefined' && window.speechSynthesis) {
-        window.speechSynthesis.cancel();
-      }
-      return this.playPurePhoneme(part.phoneme);
+      if (cancelPrevious) this.stopSpeech();
+      await this._playKlattPhoneme(part.phoneme);
+      return;
     }
-    return this.speak(part.tts, options);
+    await this._speakBrowserWebSpeech(part.tts, options);
   }
 
   toggleMute() {
     this.muted = !this.muted;
-    if (this.muted && typeof window !== 'undefined' && window.speechSynthesis) {
-      window.speechSynthesis.cancel();
+    if (this.muted) {
+      this.stopSpeech();
     }
     return this.muted;
   }
 
-  speak(text, { rate = this.speechRate, pitchOffset = 0, cancelPrevious = true } = {}) {
+  _speakBrowserWebSpeech(text, { rate = this.speechRate, pitchOffset = 0, cancelPrevious = true } = {}) {
     if (this.muted || typeof window === 'undefined' || !('speechSynthesis' in window)) {
       return Promise.resolve();
     }
@@ -1039,13 +1404,22 @@ export class SoundController {
     });
   }
 
+  async speak(text, { rate = this.speechRate, pitchOffset = 0, cancelPrevious = true } = {}) {
+    if (!text || this.muted) return;
+    const playedNeural = await this._playNeuralRequest(
+      { mode: 'text', text, gender: this.voiceGender },
+      { cancelPrevious }
+    );
+    if (playedNeural) return;
+    await this._speakBrowserWebSpeech(text, { rate, pitchOffset, cancelPrevious });
+  }
+
   /**
    * 1. Sounds the word in full first, then sounds each of its phonetic groups in order!
    */
   async speakWordThenGroups(fullWordTts, parts, onGroupHighlight, rate = 0.84) {
-    if (typeof window !== 'undefined' && window.speechSynthesis) {
-      window.speechSynthesis.cancel();
-    }
+    this.stopSpeech();
+    this.prefetchWordAndParts(fullWordTts, parts);
 
     if (onGroupHighlight) onGroupHighlight('full');
     this.playPop(540);
@@ -1065,9 +1439,8 @@ export class SoundController {
   }
 
   async speakBlendSequence(parts, fullWordTts, onStepHighlight) {
-    if (typeof window !== 'undefined' && window.speechSynthesis) {
-      window.speechSynthesis.cancel();
-    }
+    this.stopSpeech();
+    this.prefetchWordAndParts(fullWordTts, parts);
 
     for (let i = 0; i < parts.length; i++) {
       if (onStepHighlight) onStepHighlight(i);
@@ -1168,7 +1541,7 @@ export class SoundController {
   }
 
   /**
-   * Plays a realistic heavy gothic wooden door creak + iron latch clunk + crypt echo
+   * Plays a slow, elongated heavy gothic wooden door creak + iron latch clunk + crypt echo
    * when clicking "Enter Monster High!".
    */
   playCreakingDoorOpen() {
@@ -1183,7 +1556,7 @@ export class SoundController {
       const src = ctx.createBufferSource();
       src.buffer = buffer;
       const gain = ctx.createGain();
-      gain.gain.setValueAtTime(0.9, ctx.currentTime);
+      gain.gain.setValueAtTime(1.0, ctx.currentTime);
       src.connect(gain);
       gain.connect(ctx.destination);
       src.onended = () => resolve();
@@ -1192,13 +1565,13 @@ export class SoundController {
   }
 
   /**
-   * Synthesizes a lightning crack + deep rolling thunder rumble for the scary Home Page.
+   * Synthesizes a louder lightning crack + deep rolling thunder rumble for the scary Home Page.
    */
   playThunderStrike() {
     const ctx = this._ensureAudioCtx();
     if (!ctx) return;
 
-    const dur = 2.1;
+    const dur = 2.35;
     const n = Math.floor(ctx.sampleRate * dur);
     const buf = ctx.createBuffer(1, n, ctx.sampleRate);
     const ch = buf.getChannelData(0);
@@ -1213,32 +1586,35 @@ export class SoundController {
 
     let lp1 = 0;
     let lp2 = 0;
+    let midLp = 0;
     for (let i = 0; i < n; i++) {
       const t = i / ctx.sampleRate;
       const white = rand();
-      // Low rolling thunder filter
-      lp1 += 0.022 * (white - lp1);
-      lp2 += 0.014 * (lp1 - lp2);
+      // Deep + low-mid rolling thunder filters so laptop/tablet speakers project clearly
+      lp1 += 0.026 * (white - lp1);
+      lp2 += 0.017 * (lp1 - lp2);
+      midLp += 0.085 * (white - midLp);
       const swell =
-        (t < 0.08 ? t / 0.08 : 1.0) *
-        Math.exp(-t / 0.72) *
-        (0.72 + 0.28 * Math.sin(2 * Math.PI * 3.4 * t));
-      // Sharp initial lightning crackle
-      const crack = t < 0.11 ? white * Math.exp(-t / 0.028) * 0.22 : 0;
-      ch[i] = lp2 * swell * 2.4 + crack;
+        (t < 0.06 ? t / 0.06 : 1.0) *
+        Math.exp(-t / 0.85) *
+        (0.74 + 0.26 * Math.sin(2 * Math.PI * 3.2 * t));
+      // Sharp initial lightning crackle + secondary snap
+      const crack = t < 0.16 ? white * Math.exp(-t / 0.038) * 0.48 : 0;
+      const midRumble = (midLp - lp1) * Math.exp(-t / 0.55) * 0.65;
+      ch[i] = Math.max(-0.98, Math.min(0.98, lp2 * swell * 2.8 + midRumble + crack));
     }
 
     const src = ctx.createBufferSource();
     src.buffer = buf;
     const gain = ctx.createGain();
-    gain.gain.setValueAtTime(0.38, ctx.currentTime);
+    gain.gain.setValueAtTime(0.84, ctx.currentTime);
     src.connect(gain);
     gain.connect(ctx.destination);
     src.start(0);
   }
 
   /**
-   * Starts the eerie ominous haunted mansion drone + howling wind + periodic thunder/lightning!
+   * Starts the louder eerie ominous haunted mansion drone + howling wind + periodic thunder/lightning!
    */
   startHomeOminousAmbience(onLightningStrike = null) {
     this.stopHomeOminousAmbience();
@@ -1249,39 +1625,39 @@ export class SoundController {
 
     const masterGain = ctx.createGain();
     masterGain.gain.setValueAtTime(0.001, ctx.currentTime);
-    masterGain.gain.linearRampToValueAtTime(0.14, ctx.currentTime + 1.1);
+    masterGain.gain.linearRampToValueAtTime(0.38, ctx.currentTime + 0.85);
     masterGain.connect(ctx.destination);
 
-    // Ominous gothic minor/tritone chord oscillators (D1, F1, Ab1, A1)
+    // Ominous gothic minor/tritone chord oscillators (D1, F1, Ab1, A1 + D2 octave presence)
     const lpFilter = ctx.createBiquadFilter();
     lpFilter.type = 'lowpass';
-    lpFilter.frequency.setValueAtTime(230, ctx.currentTime);
-    lpFilter.Q.setValueAtTime(2.2, ctx.currentTime);
+    lpFilter.frequency.setValueAtTime(320, ctx.currentTime);
+    lpFilter.Q.setValueAtTime(2.5, ctx.currentTime);
     lpFilter.connect(masterGain);
 
     const lfo = ctx.createOscillator();
     const lfoGain = ctx.createGain();
     lfo.type = 'sine';
     lfo.frequency.setValueAtTime(0.28, ctx.currentTime);
-    lfoGain.gain.setValueAtTime(75, ctx.currentTime);
+    lfoGain.gain.setValueAtTime(110, ctx.currentTime);
     lfo.connect(lfoGain);
     lfoGain.connect(lpFilter.frequency);
     lfo.start();
 
-    const oscs = [55.0, 65.41, 77.78, 110.0].map((freq, idx) => {
+    const oscs = [55.0, 65.41, 77.78, 110.0, 146.83].map((freq, idx) => {
       const o = ctx.createOscillator();
       const g = ctx.createGain();
       o.type = idx % 2 === 0 ? 'sawtooth' : 'triangle';
       o.frequency.setValueAtTime(freq, ctx.currentTime);
-      o.detune.setValueAtTime((idx - 1.5) * 7, ctx.currentTime);
-      g.gain.setValueAtTime(idx === 2 ? 0.22 : 0.3, ctx.currentTime);
+      o.detune.setValueAtTime((idx - 2) * 7, ctx.currentTime);
+      g.gain.setValueAtTime(idx === 4 ? 0.2 : idx === 2 ? 0.26 : 0.34, ctx.currentTime);
       o.connect(g);
       g.connect(lpFilter);
       o.start();
       return o;
     });
 
-    // Eerie howling midnight wind loop
+    // Eerie howling midnight wind loop (low gust + high spectral whistle)
     const windLen = ctx.sampleRate * 3;
     const windBuf = ctx.createBuffer(1, windLen, ctx.sampleRate);
     const wData = windBuf.getChannelData(0);
@@ -1291,7 +1667,7 @@ export class SoundController {
       ws ^= ws >>> 17;
       ws ^= ws << 5;
       const env = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / windLen);
-      wData[i] = (((ws >>> 0) / 2147483648) - 1) * (0.45 + 0.55 * env);
+      wData[i] = (((ws >>> 0) / 2147483648) - 1) * (0.48 + 0.52 * env);
     }
     const windSrc = ctx.createBufferSource();
     windSrc.buffer = windBuf;
@@ -1299,13 +1675,24 @@ export class SoundController {
 
     const windFilter = ctx.createBiquadFilter();
     windFilter.type = 'bandpass';
-    windFilter.frequency.setValueAtTime(340, ctx.currentTime);
-    windFilter.Q.setValueAtTime(4.5, ctx.currentTime);
+    windFilter.frequency.setValueAtTime(380, ctx.currentTime);
+    windFilter.Q.setValueAtTime(4.0, ctx.currentTime);
     const windGain = ctx.createGain();
-    windGain.gain.setValueAtTime(0.28, ctx.currentTime);
+    windGain.gain.setValueAtTime(0.48, ctx.currentTime);
     windSrc.connect(windFilter);
     windFilter.connect(windGain);
     windGain.connect(masterGain);
+
+    const whistleFilter = ctx.createBiquadFilter();
+    whistleFilter.type = 'bandpass';
+    whistleFilter.frequency.setValueAtTime(790, ctx.currentTime);
+    whistleFilter.Q.setValueAtTime(6.8, ctx.currentTime);
+    const whistleGain = ctx.createGain();
+    whistleGain.gain.setValueAtTime(0.22, ctx.currentTime);
+    windSrc.connect(whistleFilter);
+    whistleFilter.connect(whistleGain);
+    whistleGain.connect(masterGain);
+
     windSrc.start();
 
     const triggerLightningAndThunder = () => {
@@ -1357,67 +1744,80 @@ export class SoundController {
 }
 
 /**
- * Pure procedural stick-slip wooden door creak + iron latch clunk + echoing boom!
+ * Slow, elongated (~2.85s) procedural heavy gothic wooden door creak + iron latch unbolt + echoing crypt boom!
  */
 export function synthesizeCreakingDoorSamples(sampleRate = 44100) {
-  const dur = 1.12;
+  const dur = 2.85;
   const total = Math.floor(sampleRate * dur);
   const rawCreak = new Float32Array(total);
   const out = new Float32Array(total);
 
-  // 1. Iron latch metallic click at t = 0.01s..0.055s
-  const latchStart = Math.floor(0.01 * sampleRate);
-  const latchLen = Math.floor(0.045 * sampleRate);
+  // 1. Heavy iron latch unbolting clunk at t = 0.02s..0.11s
+  const latchStart = Math.floor(0.02 * sampleRate);
+  const latchLen = Math.floor(0.09 * sampleRate);
   for (let i = 0; i < latchLen && latchStart + i < total; i++) {
     const t = i / sampleRate;
-    const env = Math.exp(-t / 0.008);
+    const env = Math.exp(-t / 0.015);
     out[latchStart + i] +=
       env *
-      0.55 *
-      (Math.sin(2 * Math.PI * 1380 * t) +
-        0.65 * Math.sin(2 * Math.PI * 520 * t) +
-        0.4 * Math.sin(2 * Math.PI * 2410 * t));
+      0.62 *
+      (0.8 * Math.sin(2 * Math.PI * 340 * t) +
+        0.65 * Math.sin(2 * Math.PI * 980 * t) +
+        0.42 * Math.sin(2 * Math.PI * 1940 * t));
   }
 
-  // 2. Stick-slip wooden hinge groan (t = 0.07s..0.96s)
+  // 2. Slow, elongated two-stage stick-slip oak & rusty hinge groan (t = 0.14s..2.52s)
   let phase = 0;
-  const creakStart = Math.floor(0.07 * sampleRate);
-  const creakEnd = Math.floor(0.96 * sampleRate);
+  const creakStart = Math.floor(0.14 * sampleRate);
+  const creakEnd = Math.floor(2.52 * sampleRate);
   for (let i = creakStart; i < creakEnd && i < total; i++) {
     const u = (i - creakStart) / (creakEnd - creakStart);
-    // Nonlinear creak rate curve (slow catch -> higher squeak -> low heavy groan)
+    // Slow agonizing stick-slip curve with a realistic heavy-hinge catch dip mid-swing (u ~ 0.46)
+    const catchDip = 1 - 0.52 * Math.exp(-Math.pow((u - 0.46) / 0.09, 2));
     const baseRate =
-      42 +
-      68 * Math.sin(Math.PI * Math.pow(u, 0.78)) +
-      26 * Math.sin(2 * Math.PI * 2.7 * u) +
-      9 * Math.sin(2 * Math.PI * 11.5 * u);
-    phase += baseRate / sampleRate;
+      (15 +
+        31 * Math.sin(Math.PI * Math.pow(u, 0.82)) +
+        11 * Math.sin(2 * Math.PI * 1.85 * u) +
+        4.5 * Math.sin(2 * Math.PI * 7.2 * u)) *
+      catchDip;
+    phase += Math.max(8, baseRate) / sampleRate;
     if (phase >= 1) phase -= Math.floor(phase);
 
-    // Sharp stick-slip impulse train + rich harmonics
-    const impulse = Math.exp(-phase * 14) - 0.12;
-    const env =
-      Math.sin(Math.PI * Math.min(1, u / 0.12) * 0.5) *
-      (u > 0.84 ? Math.cos(((u - 0.84) / 0.16) * Math.PI * 0.5) : 1.0);
-    rawCreak[i] = impulse * env;
+    // Rich stick-slip impulse train
+    const impulse = Math.exp(-phase * 15.5) - 0.11;
+    const fadeIn = Math.sin(Math.PI * Math.min(1, u / 0.1) * 0.5);
+    const fadeOut = u > 0.86 ? Math.cos(((u - 0.86) / 0.14) * Math.PI * 0.5) : 1.0;
+    const swell = 0.82 + 0.18 * Math.sin(Math.PI * u);
+    rawCreak[i] = impulse * fadeIn * fadeOut * swell;
   }
 
-  // Filter stick-slip impulses through wood body resonances
-  const woodBodyLow = frontCavityResonator(rawCreak, sampleRate, 380, 440, 95, 110);
-  const woodBodyMid = frontCavityResonator(rawCreak, sampleRate, 890, 1140, 140, 165);
-  const woodSqueak = frontCavityResonator(rawCreak, sampleRate, 1820, 2150, 220, 260);
+  // Filter stick-slip impulses through deep ancient oak & rusty iron resonances
+  const woodChestLow = frontCavityResonator(rawCreak, sampleRate, 295, 360, 78, 92);
+  const woodBodyMid = frontCavityResonator(rawCreak, sampleRate, 740, 960, 120, 145);
+  const ironHingeWhine = frontCavityResonator(rawCreak, sampleRate, 1520, 1890, 190, 230);
+  const metallicScrape = frontCavityResonator(rawCreak, sampleRate, 2650, 3020, 340, 380);
 
   for (let i = 0; i < total; i++) {
-    out[i] += 0.95 * woodBodyLow[i] + 0.75 * woodBodyMid[i] + 0.38 * woodSqueak[i];
+    out[i] +=
+      1.05 * woodChestLow[i] +
+      0.82 * woodBodyMid[i] +
+      0.44 * ironHingeWhine[i] +
+      0.16 * metallicScrape[i];
   }
 
-  // 3. Heavy oak door stop thud at t = 0.88s..1.12s
-  const thudStart = Math.floor(0.88 * sampleRate);
+  // 3. Heavy oak doorstop stone thud at t = 2.46s..2.85s
+  const thudStart = Math.floor(2.46 * sampleRate);
   for (let i = thudStart; i < total; i++) {
     const t = (i - thudStart) / sampleRate;
-    const freq = 76 * Math.exp(-t * 4.5) + 34;
-    const env = Math.exp(-t / 0.075);
-    out[i] += 0.52 * env * Math.sin(2 * Math.PI * freq * t);
+    const freq = 70 * Math.exp(-t * 4.0) + 30;
+    const env = Math.exp(-t / 0.095);
+    out[i] += 0.65 * env * Math.sin(2 * Math.PI * freq * t);
+  }
+
+  // Subtle haunted foyer slapback echo (88ms delay)
+  const echoDelay = Math.floor(0.088 * sampleRate);
+  for (let i = total - 1; i >= echoDelay; i--) {
+    out[i] += 0.22 * out[i - echoDelay];
   }
 
   let peak = 0;
@@ -1426,7 +1826,7 @@ export function synthesizeCreakingDoorSamples(sampleRate = 44100) {
     if (a > peak) peak = a;
   }
   if (peak > 1e-6) {
-    const sc = 0.88 / peak;
+    const sc = 0.94 / peak;
     for (let i = 0; i < total; i++) out[i] *= sc;
   }
   return out;

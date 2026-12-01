@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#07020e" />
-  <title>Monster High GhoulPhonics! Haunted 10-Level Phonic Spelling &amp; Stories</title>
+  <title>Monster High GhoulPhonics! Haunted 20-Level Phonic Spelling &amp; Stories</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -161,84 +161,112 @@
 
       <h1 class="welcome-title">Monster High GhoulPhonics!</h1>
       <p class="welcome-subtitle">
-        Dare to step inside the haunted halls! <strong>Listen</strong> to each mystery word &amp; its phonic groups, fill the <strong>letter spaces</strong>, <strong>click your word</strong> to check, and conquer all <strong>10 Monster High Stories</strong>!
+        Dare to step inside the haunted halls! <strong>Listen</strong> to each mystery word &amp; its phonic groups, fill the <strong>letter spaces</strong>, <strong>click your word</strong> to check, and conquer all <strong>20 Monster High Stories</strong>!
       </p>
 
-      <!-- User Dropdown Selector + Resume Session + Link to Tasks Tab -->
+      <!-- User Dropdown Selector + Link to Tasks Tab -->
       <div class="welcome-user-box">
         <label for="welcome-user-select" class="picker-label">👾 Select Your Ghoul User:</label>
         <div class="user-dropdown-row">
           <select id="welcome-user-select" class="ghoul-user-select" aria-label="Select Monster High Ghoul User">
-            <option value="chilli">🌶️🦇 Chilli Fang (Chilli) — Level 1</option>
-            <option value="bamboo">🎍👻 Bam-Boo! (Bamboo) — Level 1</option>
-            <option value="lotus">🪷🐍 Lotus de Nile (Lotus) — Level 1</option>
-            <option value="manfo">🥭⚡ Manghoul (Manfo) — Level 1</option>
+            <option value="" selected>👾 Choose Your Ghoul User...</option>
+            <option value="chilli">🌶️🦇 Chilli Fang (Chilli)</option>
+            <option value="bamboo">🎍👻 Bam-Boo! (Bamboo)</option>
+            <option value="lotus">🪷🐍 Lotus de Nile (Lotus)</option>
+            <option value="manfo">🥭⚡ Manghoul (Manfo)</option>
           </select>
-          <button id="welcome-resume-btn" type="button" class="resume-pill-btn" title="Resume this user at their saved level!">
-            ▶ Resume
-          </button>
-          <button id="welcome-open-tasks-btn" type="button" class="tasks-shortcut-btn" title="Open the Tasks tab to add users or custom words!">
-            📋 Tasks (Add User / Words)
+          <button id="welcome-open-tasks-btn" type="button" class="tasks-shortcut-btn" title="Open Tasks to add users or custom words!">
+            📋 Tasks
           </button>
         </div>
+        <p id="welcome-player-status" class="welcome-player-status" aria-live="polite">
+          Select a ghoul user to automatically resume your saved session — or choose a starting level if starting fresh!
+        </p>
       </div>
 
-      <!-- 10 Progressive Complexity Levels Selector -->
-      <div class="welcome-level-box">
-        <span class="picker-label">🎓 Choose a Level (1–10):</span>
-        <div id="welcome-level-grid" class="welcome-level-grid-10" role="group" aria-label="Reading Complexity Level 1 to 10">
-          <button type="button" class="welcome-level-btn active" data-level="1">
+      <!-- Starting Level Selector (Hidden on open; shown ONLY when selected user has no saved session!) -->
+      <div id="welcome-level-box" class="welcome-level-box hidden">
+        <span id="welcome-level-picker-label" class="picker-label">🎓 No saved session yet — Choose Starting Level (1–20):</span>
+        <div id="welcome-level-grid" class="welcome-level-grid-10" role="group" aria-label="Starting Complexity Level 1 to 20">
+          <button type="button" class="welcome-level-btn active" data-starting-level="1">
             <span class="lvl-btn-head">🦇 Lvl 1</span>
             <span class="lvl-btn-name">Little Fangs</span>
           </button>
-          <button type="button" class="welcome-level-btn" data-level="2">
+          <button type="button" class="welcome-level-btn" data-starting-level="2">
             <span class="lvl-btn-head">⚡ Lvl 2</span>
             <span class="lvl-btn-name">Digraph Sparks</span>
           </button>
-          <button type="button" class="welcome-level-btn" data-level="3">
+          <button type="button" class="welcome-level-btn" data-starting-level="3">
             <span class="lvl-btn-head">🌙 Lvl 3</span>
             <span class="lvl-btn-name">Velvet Shadows</span>
           </button>
-          <button type="button" class="welcome-level-btn" data-level="4">
+          <button type="button" class="welcome-level-btn" data-starting-level="4">
             <span class="lvl-btn-head">🐺 Lvl 4</span>
             <span class="lvl-btn-name">Moon Howlers</span>
           </button>
-          <button type="button" class="welcome-level-btn" data-level="5">
+          <button type="button" class="welcome-level-btn" data-starting-level="5">
             <span class="lvl-btn-head">🌊 Lvl 5</span>
             <span class="lvl-btn-name">Scarrier Reef</span>
           </button>
-          <button type="button" class="welcome-level-btn" data-level="6">
+          <button type="button" class="welcome-level-btn" data-starting-level="6">
             <span class="lvl-btn-head">👻 Lvl 6</span>
             <span class="lvl-btn-name">Haunted Knights</span>
           </button>
-          <button type="button" class="welcome-level-btn" data-level="7">
+          <button type="button" class="welcome-level-btn" data-starting-level="7">
             <span class="lvl-btn-head">💀 Lvl 7</span>
             <span class="lvl-btn-name">Monster Crew</span>
           </button>
-          <button type="button" class="welcome-level-btn" data-level="8">
+          <button type="button" class="welcome-level-btn" data-starting-level="8">
             <span class="lvl-btn-head">🧪 Lvl 8</span>
             <span class="lvl-btn-name">Mad Science</span>
           </button>
-          <button type="button" class="welcome-level-btn" data-level="9">
+          <button type="button" class="welcome-level-btn" data-starting-level="9">
             <span class="lvl-btn-head">🔮 Lvl 9</span>
             <span class="lvl-btn-name">Catacombs Lore</span>
           </button>
-          <button type="button" class="welcome-level-btn" data-level="10">
+          <button type="button" class="welcome-level-btn" data-starting-level="10">
             <span class="lvl-btn-head">👑 Lvl 10</span>
             <span class="lvl-btn-name">Headmistress</span>
           </button>
-        </div>
-      </div>
-
-      <!-- Pick Male or Female Reader Voice -->
-      <div class="welcome-voice-box">
-        <span class="picker-label">🗣️ Reader Voice:</span>
-        <div class="voice-toggle-group" role="group" aria-label="Reader Voice Gender">
-          <button type="button" class="voice-gender-btn active" data-voice-gender="female">
-            👩 Female Voice
+          <button type="button" class="welcome-level-btn" data-starting-level="11">
+            <span class="lvl-btn-head">🕸️ Lvl 11</span>
+            <span class="lvl-btn-name">Enchanted Crypts</span>
           </button>
-          <button type="button" class="voice-gender-btn" data-voice-gender="male">
-            👨 Male Voice
+          <button type="button" class="welcome-level-btn" data-starting-level="12">
+            <span class="lvl-btn-head">🕯️ Lvl 12</span>
+            <span class="lvl-btn-name">Spectral Echoes</span>
+          </button>
+          <button type="button" class="welcome-level-btn" data-starting-level="13">
+            <span class="lvl-btn-head">🐍 Lvl 13</span>
+            <span class="lvl-btn-name">Royal Decrees</span>
+          </button>
+          <button type="button" class="welcome-level-btn" data-starting-level="14">
+            <span class="lvl-btn-head">📜 Lvl 14</span>
+            <span class="lvl-btn-name">Forbidden Tomes</span>
+          </button>
+          <button type="button" class="welcome-level-btn" data-starting-level="15">
+            <span class="lvl-btn-head">⚗️ Lvl 15</span>
+            <span class="lvl-btn-name">Alchemist's Lab</span>
+          </button>
+          <button type="button" class="welcome-level-btn" data-starting-level="16">
+            <span class="lvl-btn-head">🗿 Lvl 16</span>
+            <span class="lvl-btn-name">Gargoyle Spires</span>
+          </button>
+          <button type="button" class="welcome-level-btn" data-starting-level="17">
+            <span class="lvl-btn-head">🌑 Lvl 17</span>
+            <span class="lvl-btn-name">Shadow Phantoms</span>
+          </button>
+          <button type="button" class="welcome-level-btn" data-starting-level="18">
+            <span class="lvl-btn-head">🌩️ Lvl 18</span>
+            <span class="lvl-btn-name">Voltage Vortex</span>
+          </button>
+          <button type="button" class="welcome-level-btn" data-starting-level="19">
+            <span class="lvl-btn-head">🏛️ Lvl 19</span>
+            <span class="lvl-btn-name">Arcane Sanctuary</span>
+          </button>
+          <button type="button" class="welcome-level-btn" data-starting-level="20">
+            <span class="lvl-btn-head">💎 Lvl 20</span>
+            <span class="lvl-btn-name">Supreme Fang</span>
           </button>
         </div>
       </div>
@@ -253,7 +281,7 @@
   <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
 
   <!-- Top Navigation: Clickable Logo (Saves Session & Returns to Home Page!), Tabs, Dropdown & Save -->
-  <header class="top-bar">
+  <header id="app-top-bar" class="top-bar hidden">
     <div class="brand-and-tabs">
       <button id="brand-home-logo-btn" type="button" class="brand-group brand-logo-btn" title="Save current session &amp; return to the Haunted Home Page">
         <span class="mini-skullette" aria-hidden="true">💀</span>
@@ -261,7 +289,7 @@
       </button>
 
       <!-- Separate Navigation Tabs: Play vs Tasks -->
-      <div class="main-nav-tabs" role="tablist" aria-label="App Sections">
+      <div id="main-nav-tabs" class="main-nav-tabs" role="tablist" aria-label="App Sections">
         <button id="tab-play-btn" type="button" role="tab" aria-selected="true" class="nav-tab-btn active" data-main-tab="play">
           🎮 Play
         </button>
@@ -271,7 +299,7 @@
       </div>
 
       <!-- Users Dropdown List + Resume Option -->
-      <div class="header-user-controls">
+      <div id="header-user-controls" class="header-user-controls">
         <label for="top-user-select" class="sr-only">Active Monster High User</label>
         <select id="top-user-select" class="ghoul-user-select compact-select" aria-label="Select User">
           <option value="chilli">🌶️🦇 Chilli Fang (Lvl 1)</option>
@@ -302,19 +330,19 @@
         </button>
       </div>
 
-      <div class="star-counter" aria-label="Stars earned">
+      <div id="header-star-counter" class="star-counter" aria-label="Stars earned">
         ⭐ <span id="star-count">0</span>
       </div>
       <button id="binder-btn" type="button" class="binder-btn">
-        🃏 My Cards (<span id="unlocked-count">0</span>/<span id="total-count">84</span>)
+        🃏 My Cards (<span id="unlocked-count">0</span>/<span id="total-count">164</span>)
       </button>
       <button id="mute-btn" type="button" class="icon-btn" aria-label="Toggle Sound" title="Toggle Sound">
         🔊
       </button>
     </div>
 
-    <!-- 10 Reading & Spelling Complexity Level Switcher -->
-    <nav id="level-pills-nav" class="mode-pills" aria-label="Spelling Complexity Levels 1 to 10">
+    <!-- 20 Reading & Spelling Complexity Level Switcher -->
+    <nav id="level-pills-nav" class="mode-pills" aria-label="Spelling Complexity Levels 1 to 20">
       <button type="button" class="pill-btn active" data-level="1">🦇 L1</button>
       <button type="button" class="pill-btn" data-level="2">⚡ L2</button>
       <button type="button" class="pill-btn" data-level="3">🌙 L3</button>
@@ -325,6 +353,16 @@
       <button type="button" class="pill-btn" data-level="8">🧪 L8</button>
       <button type="button" class="pill-btn" data-level="9">🔮 L9</button>
       <button type="button" class="pill-btn" data-level="10">👑 L10</button>
+      <button type="button" class="pill-btn" data-level="11">🕸️ L11</button>
+      <button type="button" class="pill-btn" data-level="12">🕯️ L12</button>
+      <button type="button" class="pill-btn" data-level="13">🐍 L13</button>
+      <button type="button" class="pill-btn" data-level="14">📜 L14</button>
+      <button type="button" class="pill-btn" data-level="15">⚗️ L15</button>
+      <button type="button" class="pill-btn" data-level="16">🗿 L16</button>
+      <button type="button" class="pill-btn" data-level="17">🌑 L17</button>
+      <button type="button" class="pill-btn" data-level="18">🌩️ L18</button>
+      <button type="button" class="pill-btn" data-level="19">🏛️ L19</button>
+      <button type="button" class="pill-btn" data-level="20">💎 L20</button>
       <button type="button" class="pill-btn" data-level="all">💜 All</button>
     </nav>
   </header>
@@ -332,7 +370,7 @@
   <!-- =================================================================== -->
   <!-- TAB 1: MAIN PLAY STAGE                                              -->
   <!-- =================================================================== -->
-  <main id="play-tab-view" class="game-layout">
+  <main id="play-tab-view" class="game-layout hidden">
     <!-- LEFT COLUMN: Collectible Monster High Trading Card (Target Word Masked Until Spelled!) -->
     <section id="card-showcase-col" class="card-showcase" aria-label="Monster High Collectible Card">
       <div id="tcg-card" class="tcg-card">
@@ -568,7 +606,7 @@
         <div>
           <h2 class="tasks-heading">📚 Parent &amp; Admin: Add Custom Words</h2>
           <p class="tasks-subtext">
-            Add your own spelling &amp; vocabulary words to any level (1–10)! Phonic groups are auto-detected and can be customized with <code>+</code> or <code>-</code>.
+            Add your own spelling &amp; vocabulary words to any level (1–20)! Phonic groups are auto-detected and can be customized with <code>+</code> or <code>-</code>.
           </p>
         </div>
       </div>
@@ -613,6 +651,16 @@
               <option value="8">🧪 Level 8 — Mad Science</option>
               <option value="9">🔮 Level 9 — Catacombs Lore</option>
               <option value="10" selected>👑 Level 10 — Headmistress</option>
+              <option value="11">🕸️ Level 11 — Enchanted Crypts</option>
+              <option value="12">🕯️ Level 12 — Spectral Echoes</option>
+              <option value="13">🐍 Level 13 — Royal Decrees</option>
+              <option value="14">📜 Level 14 — Forbidden Tomes</option>
+              <option value="15">⚗️ Level 15 — Alchemist's Lab</option>
+              <option value="16">🗿 Level 16 — Gargoyle Spires</option>
+              <option value="17">🌑 Level 17 — Shadow Phantoms</option>
+              <option value="18">🌩️ Level 18 — Voltage Vortex</option>
+              <option value="19">🏛️ Level 19 — Arcane Sanctuary</option>
+              <option value="20">💎 Level 20 — Supreme Fang</option>
             </select>
           </div>
         </div>
@@ -687,6 +735,16 @@
         <button type="button" class="binder-filter-btn" data-binder-filter="level-8">L8</button>
         <button type="button" class="binder-filter-btn" data-binder-filter="level-9">L9</button>
         <button type="button" class="binder-filter-btn" data-binder-filter="level-10">L10</button>
+        <button type="button" class="binder-filter-btn" data-binder-filter="level-11">L11</button>
+        <button type="button" class="binder-filter-btn" data-binder-filter="level-12">L12</button>
+        <button type="button" class="binder-filter-btn" data-binder-filter="level-13">L13</button>
+        <button type="button" class="binder-filter-btn" data-binder-filter="level-14">L14</button>
+        <button type="button" class="binder-filter-btn" data-binder-filter="level-15">L15</button>
+        <button type="button" class="binder-filter-btn" data-binder-filter="level-16">L16</button>
+        <button type="button" class="binder-filter-btn" data-binder-filter="level-17">L17</button>
+        <button type="button" class="binder-filter-btn" data-binder-filter="level-18">L18</button>
+        <button type="button" class="binder-filter-btn" data-binder-filter="level-19">L19</button>
+        <button type="button" class="binder-filter-btn" data-binder-filter="level-20">L20</button>
       </div>
       <div id="binder-grid" class="binder-grid"></div>
     </div>

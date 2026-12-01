@@ -149,6 +149,8 @@ export function generateMonsterHighProfile(rawName, variantOffset = 0) {
   };
 }
 
+export const MAX_LEVEL = 20;
+
 export const LEVEL_CONFIG = {
   1: {
     level: 1,
@@ -249,6 +251,106 @@ export const LEVEL_CONFIG = {
     letterPoolSize: 26,
     speechRate: 0.86,
     heroId: 'l10-draculaura'
+  },
+  11: {
+    level: 11,
+    name: 'Enchanted Crypts',
+    badge: 'LVL 11',
+    icon: '🕸️',
+    shortDesc: 'Palatal -ture vs -sure traps',
+    letterPoolSize: 26,
+    speechRate: 0.86,
+    heroId: 'l11-creature'
+  },
+  12: {
+    level: 12,
+    name: 'Spectral Echoes',
+    badge: 'LVL 12',
+    icon: '🕯️',
+    shortDesc: 'Confusable -cious/-tious & -cial/-tial',
+    letterPoolSize: 26,
+    speechRate: 0.87,
+    heroId: 'l12-ferocious'
+  },
+  13: {
+    level: 13,
+    name: 'Royal Decrees',
+    badge: 'LVL 13',
+    icon: '🐍',
+    shortDesc: 'Schwa traps (-ance/-ence & -ant/-ent)',
+    letterPoolSize: 26,
+    speechRate: 0.87,
+    heroId: 'l13-vengeance'
+  },
+  14: {
+    level: 14,
+    name: 'Forbidden Tomes',
+    badge: 'LVL 14',
+    icon: '📜',
+    shortDesc: '-ible vs -able & soft-g -geous',
+    letterPoolSize: 26,
+    speechRate: 0.87,
+    heroId: 'l14-invincible'
+  },
+  15: {
+    level: 15,
+    name: "Alchemist's Lab",
+    badge: 'LVL 15',
+    icon: '⚗️',
+    shortDesc: 'Greek roots (ch=/k/, ph, rh, ps, y)',
+    letterPoolSize: 26,
+    speechRate: 0.88,
+    heroId: 'l15-alchemist'
+  },
+  16: {
+    level: 16,
+    name: 'Gargoyle Spires',
+    badge: 'LVL 16',
+    icon: '🗿',
+    shortDesc: 'French & Gothic (-que, -gue, -ette, -oir)',
+    letterPoolSize: 26,
+    speechRate: 0.88,
+    heroId: 'l16-silhouette'
+  },
+  17: {
+    level: 17,
+    name: 'Shadow Phantoms',
+    badge: 'LVL 17',
+    icon: '🌑',
+    shortDesc: 'Silent letters (mn, bt, sc, gn, wr)',
+    letterPoolSize: 26,
+    speechRate: 0.88,
+    heroId: 'l17-crescent'
+  },
+  18: {
+    level: 18,
+    name: 'Voltage Vortex',
+    badge: 'LVL 18',
+    icon: '🌩️',
+    shortDesc: 'Double-consonant spelling-bee traps',
+    letterPoolSize: 26,
+    speechRate: 0.88,
+    heroId: 'l18-apparition'
+  },
+  19: {
+    level: 19,
+    name: 'Arcane Sanctuary',
+    badge: 'LVL 19',
+    icon: '🏛️',
+    shortDesc: '4–5 syllable Latinate & Gothic lore',
+    letterPoolSize: 26,
+    speechRate: 0.89,
+    heroId: 'l19-labyrinthine'
+  },
+  20: {
+    level: 20,
+    name: 'Supreme Fang',
+    badge: 'LVL 20',
+    icon: '💎',
+    shortDesc: '5–6 syllable Championship showstoppers',
+    letterPoolSize: 26,
+    speechRate: 0.89,
+    heroId: 'l20-phantasmagoria'
   }
 };
 
@@ -906,6 +1008,526 @@ export const PHONICS_CARDS = [
     'Royal Mishap', 100, 'Cleo sighs that spilling glitter potion on gold wraps is LAMENTABLE!', 'lamentable', 'lamentable',
     [S('la', 'lah'), S('men', 'men'), S('ta', 'tah'), S('ble', 'bull')],
     []
+  ),
+
+  // =========================================================================
+  // LEVEL 11: ENCHANTED CRYPTS (-ture vs -sure Palatalization Traps)
+  // =========================================================================
+  card(
+    'l11-creature', 11, '-ture vs -sure', 'ghouls-pets', 'Watzit', '#MH-85', 'watzit', 'voltage', 148,
+    'Stitched Pet', 102, 'Frankie adores every stitched midnight CREATURE in the halls!', 'creature', 'creature',
+    [S('crea', 'kree'), S('ture', 'churr')],
+    []
+  ),
+  card(
+    'l11-adventure', 11, '-ture vs -sure', 'stories-places', 'Catacomb Quest', '#MH-86', 'castle', 'werewolf', 148,
+    'Bold Quest', 102, 'Clawdeen leads her pack on a daring midnight ADVENTURE!', 'adventure', 'adventure',
+    [S('ad', 'ad'), S('ven', 'ven'), S('ture', 'churr')],
+    []
+  ),
+  card(
+    'l11-sculpture', 11, '-ture vs -sure', 'spooky-lore', 'Rochelle Art', '#MH-87', 'rochelle', 'phantom', 150,
+    'Carved Gargoyle', 104, 'Rochelle carves a gleaming stone SCULPTURE on the balcony!', 'sculpture', 'sculpture',
+    [S('sculp', 'skulp'), S('ture', 'churr')],
+    []
+  ),
+  card(
+    'l11-treasure', 11, '-ture vs -sure', 'spooky-lore', 'Nile Vault', '#MH-88', 'amulet', 'royal', 150,
+    'Pharaoh Gem', 104, 'Cleo guards a golden royal TREASURE inside her locker!', 'treasure', 'treasure',
+    [S('trea', 'treh'), S('sure', 'zhurr')],
+    []
+  ),
+  card(
+    'l11-enclosure', 11, '-ture vs -sure', 'stories-places', 'Botanical Den', '#MH-89', 'venus', 'lagoon', 150,
+    'Vine Sanctuary', 104, 'Venus tends rare glowing vines inside the glass ENCLOSURE!', 'enclosure', 'enclosure',
+    [S('en', 'en'), S('clo', 'kloh'), S('sure', 'zhurr')],
+    []
+  ),
+  card(
+    'l11-departure', 11, '-ture vs -sure', 'stories-places', 'Ghost Coach', '#MH-90', 'bloodgood', 'phantom', 152,
+    'Midnight Carriage', 105, 'The spectral carriage bell rings right before DEPARTURE!', 'departure', 'departure',
+    [S('de', 'dee'), S('par', 'par'), S('ture', 'churr')],
+    []
+  ),
+  card(
+    'l11-moisture', 11, '-ture vs -sure', 'ghouls-pets', 'Lagoona Mist', '#MH-91', 'lagoona', 'lagoon', 150,
+    'Ocean Spray', 104, 'Lagoona spritzes cool reef MOISTURE to keep her fins glowing!', 'moisture', 'moisture',
+    [S('mois', 'moys'), S('ture', 'churr')],
+    []
+  ),
+  card(
+    'l11-miniature', 11, '-ture vs -sure', 'spooky-lore', 'Tiny Coffin Box', '#MH-92', 'coffin', 'vampire', 154,
+    'Pocket Keepsake', 106, 'Draculaura keeps a MINIATURE portrait inside her locket!', 'miniature', 'miniature',
+    [S('min', 'min'), S('i', 'ee'), S('a', 'uh'), S('ture', 'churr')],
+    []
+  ),
+
+  // =========================================================================
+  // LEVEL 12: SPECTRAL ECHOES (-cious / -tious & -cial / -tial Endings)
+  // =========================================================================
+  card(
+    'l12-ferocious', 12, '-cious/-tious & -cial/-tial', 'ghouls-pets', 'Clawdeen', '#MH-93', 'clawdeen', 'werewolf', 155,
+    'Fierce Runway Roar', 108, 'Clawdeen struts with FEROCIOUS confidence at the fashion show!', 'ferocious', 'ferocious',
+    [S('fe', 'feh'), S('ro', 'roh'), S('cious', 'shuss')],
+    []
+  ),
+  card(
+    'l12-suspicious', 12, '-cious/-tious & -cial/-tial', 'ghouls-pets', 'Toralei', '#MH-94', 'toralei', 'werewolf', 155,
+    'Werecat Grin', 108, 'Toralei flashes a SUSPICIOUS smirk near the locker hall!', 'suspicious', 'suspicious',
+    [S('sus', 'suss'), S('pi', 'pih'), S('cious', 'shuss')],
+    []
+  ),
+  card(
+    'l12-precious', 12, '-cious/-tious & -cial/-tial', 'spooky-lore', 'Scarab Heirloom', '#MH-95', 'cleo', 'royal', 155,
+    'Golden Jewel', 108, 'Cleo polishes a PRECIOUS sapphire scarab from ancient Egypt!', 'precious', 'precious',
+    [S('pre', 'preh'), S('cious', 'shuss')],
+    []
+  ),
+  card(
+    'l12-ambitious', 12, '-cious/-tious & -cial/-tial', 'ghouls-pets', 'Jinafire', '#MH-96', 'jinafire', 'royal', 156,
+    'Dragon Sketch', 110, 'Jinafire unveils an AMBITIOUS gown stitched with gold scales!', 'ambitious', 'ambitious',
+    [S('am', 'am'), S('bi', 'bih'), S('tious', 'shuss')],
+    []
+  ),
+  card(
+    'l12-cautious', 12, '-cious/-tious & -cial/-tial', 'ghouls-pets', 'Twyla', '#MH-97', 'twyla', 'phantom', 155,
+    'Quiet Footsteps', 108, 'Twyla takes CAUTIOUS tiptoes across the creaky attic floorboards!', 'cautious', 'cautious',
+    [S('cau', 'kaw'), S('tious', 'shuss')],
+    []
+  ),
+  card(
+    'l12-artificial', 12, '-cious/-tious & -cial/-tial', 'spooky-lore', 'Clockwork Gear', '#MH-98', 'robecca', 'voltage', 158,
+    'Brass Heartbeat', 110, 'Robecca oils her ARTIFICIAL brass wings until they gleam!', 'artificial', 'artificial',
+    [S('ar', 'are'), S('ti', 'tih'), S('fi', 'fih'), S('cial', 'shull')],
+    []
+  ),
+  card(
+    'l12-celestial', 12, '-cious/-tious & -cial/-tial', 'stories-places', 'Starry Observatory', '#MH-99', 'chandelier', 'phantom', 158,
+    'Comet Glow', 110, 'Astranova sings beneath a CELESTIAL shower of purple stars!', 'celestial', 'celestial',
+    [S('ce', 'seh'), S('les', 'less'), S('tial', 'chull')],
+    []
+  ),
+  card(
+    'l12-essential', 12, '-cious/-tious & -cial/-tial', 'spooky-lore', 'Ghoulia Notes', '#MH-100', 'ghoulia', 'voltage', 158,
+    'Vital Formula', 110, 'Teamwork is ESSENTIAL when solving a Monster High mystery!', 'essential', 'essential',
+    [S('es', 'ess'), S('sen', 'sen'), S('tial', 'shull')],
+    []
+  ),
+
+  // =========================================================================
+  // LEVEL 13: ROYAL DECREES (-ance vs -ence & -ant vs -ent Schwa Traps)
+  // =========================================================================
+  card(
+    'l13-radiance', 13, '-ance/-ence & -ant/-ent', 'ghouls-pets', 'Catty Noir', '#MH-101', 'catty', 'skullette', 160,
+    'Stage Spotlight', 112, 'Catty Noir dazzles the crowd with pure starlight RADIANCE!', 'radiance', 'radiance',
+    [S('ra', 'ray'), S('di', 'dee'), S('ance', 'uhns')],
+    []
+  ),
+  card(
+    'l13-vengeance', 13, '-ance/-ence & -ant/-ent', 'spooky-lore', 'Gorgon Glare', '#MH-102', 'deuce', 'royal', 162,
+    'Playful Rematch', 114, 'Deuce vows friendly casketball VENGEANCE in the championship game!', 'vengeance', 'vengeance',
+    [S('ven', 'ven'), S('geance', 'juhns')],
+    []
+  ),
+  card(
+    'l13-elegance', 13, '-ance/-ence & -ant/-ent', 'ghouls-pets', 'Cleo de Nile', '#MH-103', 'cleo', 'royal', 160,
+    'Regal Poise', 112, 'Cleo descends the grand staircase with effortless ELEGANCE!', 'elegance', 'elegance',
+    [S('el', 'ell'), S('e', 'eh'), S('gance', 'guhns')],
+    []
+  ),
+  card(
+    'l13-existence', 13, '-ance/-ence & -ant/-ent', 'spooky-lore', 'Ancient Scroll', '#MH-104', 'spellbook', 'phantom', 162,
+    'Hidden Realm', 114, 'The dusty diary proves the EXISTENCE of a secret library vault!', 'existence', 'existence',
+    [S('ex', 'egz'), S('is', 'iz'), S('tence', 'tuhns')],
+    []
+  ),
+  card(
+    'l13-magnificent', 13, '-ance/-ence & -ant/-ent', 'stories-places', 'Ice Palace', '#MH-105', 'abbey', 'frost', 164,
+    'Glacier Arch', 115, 'Abbey sculpts a MAGNIFICENT ice arch for the winter dance!', 'magnificent', 'magnificent',
+    [S('mag', 'mag'), S('nif', 'nif'), S('i', 'ih'), S('cent', 'suhnt')],
+    []
+  ),
+  card(
+    'l13-translucent', 13, '-ance/-ence & -ant/-ent', 'ghouls-pets', 'Spectra', '#MH-106', 'spectra', 'phantom', 164,
+    'Ghostly Shimmer', 115, 'Spectra drifts through walls with a TRANSLUCENT violet glow!', 'translucent', 'translucent',
+    [S('trans', 'tranz'), S('lu', 'loo'), S('cent', 'suhnt')],
+    []
+  ),
+  card(
+    'l13-reluctant', 13, '-ance/-ence & -ant/-ent', 'ghouls-pets', 'Sir Hoots', '#MH-107', 'sirhoots', 'vampire', 162,
+    'Sleepy Owl', 114, 'Sleepy Sir Hoots is RELUCTANT to wake up before moonrise!', 'reluctant', 'reluctant',
+    [S('re', 'rih'), S('luc', 'luk'), S('tant', 'tuhnt')],
+    []
+  ),
+  card(
+    'l13-iridescent', 13, '-ance/-ence & -ant/-ent', 'spooky-lore', 'Lagoon Pearl', '#MH-108', 'neptuna', 'lagoon', 165,
+    'Rainbow Scales', 116, 'Lagoona wears an IRIDESCENT seashell crown that shifts colors!', 'iridescent', 'iridescent',
+    [S('ir', 'ihr'), S('i', 'ih'), S('des', 'dess'), S('cent', 'suhnt')],
+    []
+  ),
+
+  // =========================================================================
+  // LEVEL 14: FORBIDDEN TOMES (-ible vs -able & Soft-G -geous)
+  // =========================================================================
+  card(
+    'l14-invincible', 14, '-ible/-able & -geous', 'stories-places', 'Casketball Squad', '#MH-109', 'casketball', 'skullette', 166,
+    'Unstoppable Team', 118, 'Together the Monster High casketball squad feels INVINCIBLE!', 'invincible', 'invincible',
+    [S('in', 'in'), S('vin', 'vin'), S('ci', 'sih'), S('ble', 'bull')],
+    []
+  ),
+  card(
+    'l14-horrible', 14, '-ible/-able & -geous', 'spooky-lore', 'Burnt Elixir', '#MH-110', 'potion', 'voltage', 165,
+    'Smoky Beaker', 116, 'Overcooked frog-wart soup gives off a HORRIBLE green puff!', 'horrible', 'horrible',
+    [S('hor', 'hor'), S('ri', 'rih'), S('ble', 'bull')],
+    []
+  ),
+  card(
+    'l14-audible', 14, '-ible/-able & -geous', 'stories-places', 'Catacomb Organ', '#MH-111', 'operetta', 'phantom', 166,
+    'Faint Whisper', 118, 'Operetta plays a bass note barely AUDIBLE through the stone floor!', 'audible', 'audible',
+    [S('au', 'aw'), S('di', 'dih'), S('ble', 'bull')],
+    []
+  ),
+  card(
+    'l14-collapsible', 14, '-ible/-able & -geous', 'spooky-lore', 'parasol Gadget', '#MH-112', 'cape', 'vampire', 168,
+    'Folding Parasol', 120, 'Draculaura packs a COLLAPSIBLE lace parasol for sunny afternoons!', 'collapsible', 'collapsible',
+    [S('col', 'kul'), S('lap', 'lap'), S('si', 'sih'), S('ble', 'bull')],
+    []
+  ),
+  card(
+    'l14-formidable', 14, '-ible/-able & -geous', 'ghouls-pets', 'Shiver Mammoth', '#MH-113', 'shiver', 'frost', 168,
+    'Mighty Guardian', 120, 'Abbey and Shiver make a FORMIDABLE snowstorm team!', 'formidable', 'formidable',
+    [S('for', 'for'), S('mi', 'mih'), S('da', 'dah'), S('ble', 'bull')],
+    []
+  ),
+  card(
+    'l14-remarkable', 14, '-ible/-able & -geous', 'ghouls-pets', 'Frankie Stein', '#MH-114', 'frankie', 'voltage', 166,
+    'Brilliant Spark', 118, 'Frankie builds a REMARKABLE solar charger in science club!', 'remarkable', 'remarkable',
+    [S('re', 'rih'), S('mark', 'mark'), S('a', 'uh'), S('ble', 'bull')],
+    []
+  ),
+  card(
+    'l14-courageous', 14, '-ible/-able & -geous', 'ghouls-pets', 'Rochelle Goyle', '#MH-115', 'rochelle', 'phantom', 170,
+    'Fearless Flight', 120, 'COURAGEOUS Rochelle swoops through the storm to rescue a bat!', 'courageous', 'courageous',
+    [S('cou', 'kur'), S('ra', 'ray'), S('geous', 'juss')],
+    []
+  ),
+  card(
+    'l14-outrageous', 14, '-ible/-able & -geous', 'stories-places', 'Neon Runway', '#MH-116', 'hat', 'werewolf', 170,
+    'Bold Style', 120, 'Clawdeen debuts an OUTRAGEOUS purple velvet hat in Boo York!', 'outrageous', 'outrageous',
+    [S('out', 'owt'), S('ra', 'ray'), S('geous', 'juss')],
+    []
+  ),
+
+  // =========================================================================
+  // LEVEL 15: ALCHEMIST'S LAB (Classical Greek Roots: ch=/k/, ph, rh, ps, y)
+  // =========================================================================
+  card(
+    'l15-alchemist', 15, 'Classical Greek Roots', 'spooky-lore', 'Golden Beaker', '#MH-117', 'potion', 'royal', 172,
+    'Ancient Formula', 122, 'Like a royal ALCHEMIST, Ghoulia turns dull lead into glitter!', 'alchemist', 'alchemist',
+    [S('al', 'al'), S('che', 'keh'), S('mist', 'mist')],
+    []
+  ),
+  card(
+    'l15-chronicle', 15, 'Classical Greek Roots', 'stories-places', 'Ghostly Gazette', '#MH-118', 'camera', 'phantom', 172,
+    'School Yearbook', 122, 'Spectra writes a lively CHRONICLE of every Monster High festival!', 'chronicle', 'chronicle',
+    [S('chron', 'kron'), S('i', 'ih'), S('cle', 'kull')],
+    []
+  ),
+  card(
+    'l15-symphony', 15, 'Classical Greek Roots', 'stories-places', 'Phantom Amphitheater', '#MH-119', 'operetta', 'phantom', 174,
+    'Midnight Orchestra', 124, 'Operetta conducts a haunting SYMPHONY beneath the catacombs!', 'symphony', 'symphony',
+    [S('sym', 'sim'), S('pho', 'fuh'), S('ny', 'nee')],
+    []
+  ),
+  card(
+    'l15-catastrophe', 15, 'Classical Greek Roots', 'spooky-lore', 'Exploding Cauldron', '#MH-120', 'frankie', 'voltage', 175,
+    'Quick Save', 125, 'Quick-thinking Frankie prevents a fizzy potion CATASTROPHE!', 'catastrophe', 'catastrophe',
+    [S('ca', 'kah'), S('tas', 'tass'), S('tro', 'troh'), S('phe', 'fee')],
+    []
+  ),
+  card(
+    'l15-metamorphosis', 15, 'Classical Greek Roots', 'spooky-lore', 'Moonlit Cocoon', '#MH-121', 'venus', 'lagoon', 178,
+    'Magical Bloom', 128, 'The moonflower completes a dazzling midnight METAMORPHOSIS!', 'metamorphosis', 'metamorphosis',
+    [S('met', 'met'), S('a', 'uh'), S('mor', 'mor'), S('pho', 'foh'), S('sis', 'siss')],
+    []
+  ),
+  card(
+    'l15-cryptic', 15, 'Classical Greek Roots', 'spooky-lore', 'Runed Amulet', '#MH-122', 'amulet', 'skullette', 174,
+    'Puzzle Clues', 124, 'Ghoulia decodes a CRYPTIC message carved on the library wall!', 'cryptic', 'cryptic',
+    [S('cryp', 'krip'), S('tic', 'tik')],
+    []
+  ),
+  card(
+    'l15-rhythm', 15, 'Classical Greek Roots', 'ghouls-pets', 'Skelita', '#MH-123', 'skelita', 'skullette', 176,
+    'Festive Beat', 126, 'Skelita clacks her maracas in perfect celebratory RHYTHM!', 'rhythm', 'rhythm',
+    [S('rhy', 'rih'), S('thm', 'thum')],
+    []
+  ),
+  card(
+    'l15-psychology', 15, 'Classical Greek Roots', 'ghouls-pets', 'Ghoulia Yelps', '#MH-124', 'ghoulia', 'voltage', 178,
+    'Mind Reader', 128, 'Smart Ghoulia studies monster PSYCHOLOGY to calm nervous pets!', 'psychology', 'psychology',
+    [S('psy', 'sigh'), S('chol', 'kol'), S('o', 'uh'), S('gy', 'jee')],
+    []
+  ),
+
+  // =========================================================================
+  // LEVEL 16: GARGOYLE SPIRES (French & Gothic: -que, -gue, -ette, -oir, -age)
+  // =========================================================================
+  card(
+    'l16-grotesque', 16, 'French & Gothic Spelling', 'stories-places', 'Scaris Rooftop', '#MH-125', 'rochelle', 'phantom', 180,
+    'Carved Chimeras', 130, 'Rochelle sketches the GROTESQUE stone waterspouts of Scaris!', 'grotesque', 'grotesque',
+    [S('gro', 'groh'), S('tesque', 'tesk')],
+    []
+  ),
+  card(
+    'l16-picturesque', 16, 'French & Gothic Spelling', 'stories-places', 'Moonlit Bridge', '#MH-126', 'castle', 'vampire', 180,
+    'Postcard View', 130, 'Moonlight paints a PICTURESQUE glow across Monster High castle!', 'picturesque', 'picturesque',
+    [S('pic', 'pik'), S('tur', 'churr'), S('esque', 'esk')],
+    []
+  ),
+  card(
+    'l16-mystique', 16, 'French & Gothic Spelling', 'ghouls-pets', 'Catty Stage', '#MH-127', 'catty', 'skullette', 180,
+    'Velvet Aura', 130, 'Silver curtains add extra MYSTIQUE before Catty steps onstage!', 'mystique', 'mystique',
+    [S('mys', 'miss'), S('tique', 'teek')],
+    []
+  ),
+  card(
+    'l16-silhouette', 16, 'French & Gothic Spelling', 'stories-places', 'Belfry Window', '#MH-128', 'countfab', 'vampire', 182,
+    'Bat Shadow', 132, 'A winged SILHOUETTE glides across the glowing purple full moon!', 'silhouette', 'silhouette',
+    [S('sil', 'sill'), S('hou', 'oo'), S('ette', 'et')],
+    []
+  ),
+  card(
+    'l16-camouflage', 16, 'French & Gothic Spelling', 'ghouls-pets', 'Twyla Shadows', '#MH-129', 'twyla', 'phantom', 182,
+    'Shadow Cloak', 132, 'Swirling shadows act as cozy CAMOUFLAGE for shy boogeyman Twyla!', 'camouflage', 'camouflage',
+    [S('cam', 'kam'), S('ou', 'uh'), S('flage', 'flahzh')],
+    []
+  ),
+  card(
+    'l16-reservoir', 16, 'French & Gothic Spelling', 'stories-places', 'Deep Grotto', '#MH-130', 'lagoona', 'lagoon', 184,
+    'Crystal Pool', 134, 'Lagoona dives into the shimmering underground RESERVOIR!', 'reservoir', 'reservoir',
+    [S('res', 'rez'), S('er', 'er'), S('voir', 'vwar')],
+    []
+  ),
+  card(
+    'l16-intrigue', 16, 'French & Gothic Spelling', 'spooky-lore', 'Sealed Envelope', '#MH-131', 'spellbook', 'royal', 182,
+    'Royal Mystery', 132, 'A wax-sealed invitation sparks excited INTRIGUE at lunch!', 'intrigue', 'intrigue',
+    [S('in', 'in'), S('trigue', 'treeg')],
+    []
+  ),
+  card(
+    'l16-masquerade', 16, 'French & Gothic Spelling', 'stories-places', 'Haunted Ballroom', '#MH-132', 'chandelier', 'vampire', 184,
+    'Feathered Masks', 134, 'Every ghoul wears a glittery mask to the autumn MASQUERADE!', 'masquerade', 'masquerade',
+    [S('mas', 'mass'), S('quer', 'ker'), S('ade', 'aid')],
+    []
+  ),
+
+  // =========================================================================
+  // LEVEL 17: SHADOW PHANTOMS (Silent-Letter Traps: mn, bt, sc, gn, wr)
+  // =========================================================================
+  card(
+    'l17-solemn', 17, 'Silent-Letter Traps', 'ghouls-pets', 'Headmistress', '#MH-133', 'bloodgood', 'phantom', 186,
+    'Honor Pledge', 136, 'Students make a SOLEMN promise to welcome every kind of monster!', 'solemn', 'solemn',
+    [S('sol', 'sol'), S('emn', 'um')],
+    []
+  ),
+  card(
+    'l17-autumn', 17, 'Silent-Letter Traps', 'stories-places', 'Falling Leaves', '#MH-134', 'castle', 'werewolf', 186,
+    'Crisp Equinox', 136, 'Crisp AUTUMN winds swirl purple leaves around the courtyard!', 'autumn', 'autumn',
+    [S('au', 'aw'), S('tumn', 'tum')],
+    []
+  ),
+  card(
+    'l17-subtle', 17, 'Silent-Letter Traps', 'spooky-lore', 'Hidden Hint', '#MH-135', 'cobweb', 'phantom', 188,
+    'Clever Wink', 138, 'Twyla spots a SUBTLE clue woven into the silver cobweb!', 'subtle', 'subtle',
+    [S('sub', 'suh'), S('tle', 'tull')],
+    []
+  ),
+  card(
+    'l17-indebted', 17, 'Silent-Letter Traps', 'ghouls-pets', 'Deuce Gorgon', '#MH-136', 'deuce', 'royal', 188,
+    'True Gratitude', 138, 'Deuce feels forever INDEBTED to his friends for saving the bake-off!', 'indebted', 'indebted',
+    [S('in', 'in'), S('debt', 'det'), S('ed', 'id')],
+    []
+  ),
+  card(
+    'l17-crescent', 17, 'Silent-Letter Traps', 'ghouls-pets', 'Crescent Cat', '#MH-137', 'crescent', 'werewolf', 188,
+    'Silver Moonbeam', 138, 'Clawdeen pets furry CRESCENT beneath the curved silver moon!', 'crescent', 'crescent',
+    [S('cres', 'kress'), S('cent', 'suhnt')],
+    []
+  ),
+  card(
+    'l17-fascinate', 17, 'Silent-Letter Traps', 'spooky-lore', 'Steam Gadgets', '#MH-138', 'robecca', 'voltage', 190,
+    'Whirring Gears', 140, 'Robecca loves copper inventions that FASCINATE curious ghouls!', 'fascinate', 'fascinate',
+    [S('fas', 'fass'), S('ci', 'sih'), S('nate', 'nayt')],
+    []
+  ),
+  card(
+    'l17-sovereign', 17, 'Silent-Letter Traps', 'ghouls-pets', 'Royal Dynasty', '#MH-139', 'cleo', 'royal', 190,
+    'Crowned Ruler', 140, 'Cleo polishes the SOVEREIGN scepter of her ancient Nile dynasty!', 'sovereign', 'sovereign',
+    [S('sov', 'sov'), S('er', 'er'), S('eign', 'in')],
+    []
+  ),
+  card(
+    'l17-wretched', 17, 'Silent-Letter Traps', 'stories-places', 'Stormy Bog', '#MH-140', 'hat', 'frost', 190,
+    'Soggy Weather', 140, 'Even WRETCHED freezing rain cannot spoil Abbey and Frankie having fun!', 'wretched', 'wretched',
+    [S('wretch', 'rech'), S('ed', 'id')],
+    []
+  ),
+
+  // =========================================================================
+  // LEVEL 18: VOLTAGE VORTEX (Double-Consonant Assimilation Traps)
+  // =========================================================================
+  card(
+    'l18-apparition', 18, 'Double-Consonant Traps', 'ghouls-pets', 'Spectra Glow', '#MH-141', 'spectra', 'phantom', 192,
+    'Floating Visitor', 142, 'A friendly glowing APPARITION waves from the music balcony!', 'apparition', 'apparition',
+    [S('ap', 'ap'), S('pa', 'puh'), S('ri', 'rih'), S('tion', 'shun')],
+    []
+  ),
+  card(
+    'l18-illuminate', 18, 'Double-Consonant Traps', 'spooky-lore', 'Voltage Lanterns', '#MH-142', 'frankie', 'voltage', 192,
+    'Electric Sparkle', 142, 'Frankie sends twin bolts to ILLUMINATE the entire stadium!', 'illuminate', 'illuminate',
+    [S('il', 'ih'), S('lu', 'loo'), S('mi', 'mih'), S('nate', 'nayt')],
+    []
+  ),
+  card(
+    'l18-immortal', 18, 'Double-Consonant Traps', 'ghouls-pets', 'Vampire Lore', '#MH-143', 'draculaura', 'vampire', 192,
+    'Timeless Friendship', 142, 'Draculaura celebrates IMMORTAL friendship at her Sweet 1600!', 'immortal', 'immortal',
+    [S('im', 'ih'), S('mor', 'mor'), S('tal', 'tull')],
+    []
+  ),
+  card(
+    'l18-occurrence', 18, 'Double-Consonant Traps', 'stories-places', 'Weird Hallway', '#MH-144', 'skullette', 'skullette', 194,
+    'Daily Surprise', 144, 'Flying textbooks are an everyday OCCURRENCE at Monster High!', 'occurrence', 'occurrence',
+    [S('oc', 'uh'), S('cur', 'kur'), S('rence', 'ruhns')],
+    []
+  ),
+  card(
+    'l18-accommodate', 18, 'Double-Consonant Traps', 'stories-places', 'Grand Bleachers', '#MH-145', 'castle', 'royal', 195,
+    'Extra Seating', 145, 'The expanded auditorium can ACCOMMODATE every monster family!', 'accommodate', 'accommodate',
+    [S('ac', 'uh'), S('com', 'kom'), S('mo', 'muh'), S('date', 'dayt')],
+    []
+  ),
+  card(
+    'l18-exaggerate', 18, 'Double-Consonant Traps', 'ghouls-pets', 'Toralei Tale', '#MH-146', 'toralei', 'werewolf', 194,
+    'Tall Fish Story', 144, 'Toralei loves to EXAGGERATE how high she leaped onto the locker!', 'exaggerate', 'exaggerate',
+    [S('ex', 'ig'), S('ag', 'zaj'), S('ger', 'er'), S('ate', 'ayt')],
+    []
+  ),
+  card(
+    'l18-millennium', 18, 'Double-Consonant Traps', 'spooky-lore', 'Dynasty Timepiece', '#MH-147', 'amulet', 'royal', 195,
+    'Thousand Years', 145, 'Cleo unwraps a treasure sealed for over a MILLENNIUM!', 'millennium', 'millennium',
+    [S('mil', 'mih'), S('len', 'len'), S('ni', 'nee'), S('um', 'um')],
+    []
+  ),
+  card(
+    'l18-irresistible', 18, 'Double-Consonant Traps', 'stories-places', 'Berry Tart', '#MH-148', 'coffin', 'vampire', 196,
+    'Sweet Cupcake', 146, 'Draculaura bakes IRRESISTIBLE cherry-bat cupcakes for her pals!', 'irresistible', 'irresistible',
+    [S('ir', 'ihr'), S('re', 'rih'), S('sis', 'ziss'), S('ti', 'tih'), S('ble', 'bull')],
+    []
+  ),
+
+  // =========================================================================
+  // LEVEL 19: ARCANE SANCTUARY (4–5 Syllable Latinate & Gothic Lore)
+  // =========================================================================
+  card(
+    'l19-labyrinthine', 19, '4–5 Syllable Arcane Lore', 'stories-places', 'Deep Tunnels', '#MH-149', 'cobweb', 'phantom', 198,
+    'Winding Corridors', 148, 'Ghouls map the LABYRINTHINE tunnels winding under the belfry!', 'labyrinthine', 'labyrinthine',
+    [S('lab', 'lab'), S('y', 'uh'), S('rin', 'rin'), S('thine', 'theen')],
+    []
+  ),
+  card(
+    'l19-clandestine', 19, '4–5 Syllable Arcane Lore', 'stories-places', 'Secret Attic', '#MH-150', 'spellbook', 'vampire', 198,
+    'Surprise Party Plan', 148, 'Clawdeen organizes a CLANDESTINE meeting to plan Frankie a surprise!', 'clandestine', 'clandestine',
+    [S('clan', 'klan'), S('des', 'dess'), S('tine', 'tin')],
+    []
+  ),
+  card(
+    'l19-melancholy', 19, '4–5 Syllable Arcane Lore', 'ghouls-pets', 'Operetta Violin', '#MH-151', 'operetta', 'phantom', 198,
+    'Wistful Ballad', 148, 'Operetta plays a sweet MELANCHOLY melody on her heart-shaped violin!', 'melancholy', 'melancholy',
+    [S('mel', 'mel'), S('an', 'uhn'), S('chol', 'kol'), S('y', 'ee')],
+    []
+  ),
+  card(
+    'l19-malevolent', 19, '4–5 Syllable Arcane Lore', 'spooky-lore', 'Cursed Mirror', '#MH-152', 'amulet', 'royal', 200,
+    'Broken Hex', 150, 'True friendship shatters the MALEVOLENT spell on the old mirror!', 'malevolent', 'malevolent',
+    [S('ma', 'muh'), S('lev', 'lev'), S('o', 'uh'), S('lent', 'luhnt')],
+    []
+  ),
+  card(
+    'l19-reverberate', 19, '4–5 Syllable Arcane Lore', 'stories-places', 'Bell Tower', '#MH-153', 'chandelier', 'voltage', 200,
+    'Booming Chimes', 150, 'Midnight chimes REVERBERATE through every stone archway!', 'reverberate', 'reverberate',
+    [S('re', 'rih'), S('ver', 'vurr'), S('ber', 'ber'), S('ate', 'ayt')],
+    []
+  ),
+  card(
+    'l19-incandescent', 19, '4–5 Syllable Arcane Lore', 'spooky-lore', 'Tesla Sphere', '#MH-154', 'frankie', 'voltage', 202,
+    'Blazing Filament', 152, 'An INCANDESCENT violet orb lights up the science fair stage!', 'incandescent', 'incandescent',
+    [S('in', 'in'), S('can', 'kan'), S('des', 'dess'), S('cent', 'suhnt')],
+    []
+  ),
+  card(
+    'l19-apothecary', 19, '4–5 Syllable Arcane Lore', 'stories-places', 'Herb Cabinet', '#MH-155', 'potion', 'lagoon', 202,
+    'Botanical Jars', 152, 'Venus stocks dried moon-herbs inside the ancient APOTHECARY!', 'apothecary', 'apothecary',
+    [S('a', 'uh'), S('poth', 'poth'), S('e', 'eh'), S('ca', 'kair'), S('ry', 'ree')],
+    []
+  ),
+  card(
+    'l19-telekinesis', 19, '4–5 Syllable Arcane Lore', 'spooky-lore', 'Floating Teacup', '#MH-156', 'twyla', 'phantom', 204,
+    'Mind Lift', 154, 'The spectral librarian stacks high books using gentle TELEKINESIS!', 'telekinesis', 'telekinesis',
+    [S('tel', 'tel'), S('e', 'eh'), S('ki', 'kih'), S('ne', 'nee'), S('sis', 'siss')],
+    []
+  ),
+
+  // =========================================================================
+  // LEVEL 20: SUPREME FANG (5–6 Syllable Championship Showstoppers!)
+  // =========================================================================
+  card(
+    'l20-phantasmagoria', 20, 'Championship Showstoppers', 'stories-places', 'Light Show', '#MH-157', 'castle', 'phantom', 210,
+    'Dreamlike Spectacle', 160, 'Lanterns project a swirling PHANTASMAGORIA of friendly ghosts!', 'phantasmagoria', 'phantasmagoria',
+    [S('phan', 'fan'), S('tas', 'taz'), S('ma', 'muh'), S('go', 'gor'), S('ri', 'ree'), S('a', 'uh')],
+    []
+  ),
+  card(
+    'l20-luminescence', 20, 'Championship Showstoppers', 'spooky-lore', 'Deep Reef Glow', '#MH-158', 'lagoona', 'lagoon', 208,
+    'Soft Sea Radiance', 158, 'Soft blue LUMINESCENCE ripples across Scarrier Reef at midnight!', 'luminescence', 'luminescence',
+    [S('lu', 'loo'), S('mi', 'mih'), S('nes', 'ness'), S('cence', 'suhns')],
+    []
+  ),
+  card(
+    'l20-bioluminescent', 20, 'Championship Showstoppers', 'ghouls-pets', 'Neptuna Coral', '#MH-159', 'neptuna', 'lagoon', 212,
+    'Living Reef Lanterns', 160, 'Neptuna swims past BIOLUMINESCENT jellyfish that twinkle like stars!', 'bioluminescent', 'bioluminescent',
+    [S('bi', 'bye'), S('o', 'oh'), S('lu', 'loo'), S('mi', 'mih'), S('nes', 'ness'), S('cent', 'suhnt')],
+    []
+  ),
+  card(
+    'l20-transfiguration', 20, 'Championship Showstoppers', 'spooky-lore', 'Bat Flight Spell', '#MH-160', 'draculaura', 'vampire', 212,
+    'Winged Change', 160, 'Draculaura practices her bat TRANSFIGURATION spell with poise!', 'transfiguration', 'transfiguration',
+    [S('trans', 'tranz'), S('fig', 'fig'), S('u', 'yuh'), S('ra', 'ray'), S('tion', 'shun')],
+    []
+  ),
+  card(
+    'l20-kaleidoscope', 20, 'Championship Showstoppers', 'stories-places', 'Stained Glass', '#MH-161', 'chandelier', 'skullette', 210,
+    'Prism Rose Window', 158, 'Sunlight through gothic glass spins a KALEIDOSCOPE of purple hues!', 'kaleidoscope', 'kaleidoscope',
+    [S('ka', 'kah'), S('lei', 'lye'), S('do', 'doh'), S('scope', 'skohp')],
+    []
+  ),
+  card(
+    'l20-unconscionable', 20, 'Championship Showstoppers', 'ghouls-pets', 'Cleo Verdict', '#MH-162', 'cleo', 'royal', 214,
+    'Fashion Law', 162, 'Cleo declares that canceling the Monster Ball is UNCONSCIONABLE!', 'unconscionable', 'unconscionable',
+    [S('un', 'uhn'), S('con', 'kon'), S('scion', 'shuhn'), S('a', 'uh'), S('ble', 'bull')],
+    []
+  ),
+  card(
+    'l20-electromagnetic', 20, 'Championship Showstoppers', 'spooky-lore', 'Lab Coil', '#MH-163', 'frankie', 'voltage', 215,
+    'Lightning Pulse', 165, 'Frankie calibrates an ELECTROMAGNETIC compass with Ghoulia!', 'electromagnetic', 'electromagnetic',
+    [S('e', 'ee'), S('lec', 'lek'), S('tro', 'troh'), S('mag', 'mag'), S('net', 'net'), S('ic', 'ik')],
+    []
+  ),
+  card(
+    'l20-idiosyncrasy', 20, 'Championship Showstoppers', 'ghouls-pets', 'Unique Freaky Flaw', '#MH-164', 'skullette', 'skullette', 220,
+    'Celebrate Uniqueness', 170, 'Monster High celebrates every quirky IDIOSYNCRASY that makes you shine!', 'idiosyncrasy', 'idiosyncrasy',
+    [S('id', 'id'), S('i', 'ee'), S('o', 'oh'), S('syn', 'sin'), S('cra', 'krah'), S('sy', 'see')],
+    []
   )
 ];
 
@@ -1087,6 +1709,208 @@ export const LEVEL_STORIES = {
       { blank: 'lamentable' },
       '!'
     ]
+  },
+  11: {
+    level: 11,
+    title: '🕸️ Level 11 Story: Quest for the Crypt Treasure',
+    segments: [
+      'Before the midnight coach ',
+      { blank: 'departure' },
+      ', Watzit the stitched ',
+      { blank: 'creature' },
+      ' sniffed out a ',
+      { blank: 'miniature' },
+      ' map! Past a stone ',
+      { blank: 'sculpture' },
+      ' and misty vine ',
+      { blank: 'enclosure' },
+      ', the ghouls began an ',
+      { blank: 'adventure' },
+      ' for lost ',
+      { blank: 'treasure' },
+      '!'
+    ]
+  },
+  12: {
+    level: 12,
+    title: '🕯️ Level 12 Story: Starlight on the Runway',
+    segments: [
+      'Beneath a ',
+      { blank: 'celestial' },
+      ' sky, ',
+      { blank: 'ambitious' },
+      ' Jinafire and ',
+      { blank: 'ferocious' },
+      ' Clawdeen guarded a ',
+      { blank: 'precious' },
+      ' gem! Being ',
+      { blank: 'cautious' },
+      ' was ',
+      { blank: 'essential' },
+      ' whenever Toralei looked ',
+      { blank: 'suspicious' },
+      '!'
+    ]
+  },
+  13: {
+    level: 13,
+    title: '🐍 Level 13 Story: The Iridescent Crown',
+    segments: [
+      'Cleo glided with royal ',
+      { blank: 'elegance' },
+      ' toward a ',
+      { blank: 'magnificent' },
+      ' ',
+      { blank: 'iridescent' },
+      ' tiara! ',
+      { blank: 'translucent' },
+      ' Spectra confirmed its ',
+      { blank: 'existence' },
+      ', filling the hall with glowing ',
+      { blank: 'radiance' },
+      '!'
+    ]
+  },
+  14: {
+    level: 14,
+    title: '📜 Level 14 Story: Fearless Above the Storm',
+    segments: [
+      'With a ',
+      { blank: 'collapsible' },
+      ' umbrella and an ',
+      { blank: 'outrageous' },
+      ' hat, ',
+      { blank: 'courageous' },
+      ' Rochelle braved the wind! Frankie built a ',
+      { blank: 'remarkable' },
+      ' beacon so their ',
+      { blank: 'formidable' },
+      ' squad felt ',
+      { blank: 'invincible' },
+      '!'
+    ]
+  },
+  15: {
+    level: 15,
+    title: "⚗️ Level 15 Story: Symphony of the Alchemist",
+    segments: [
+      'Like a clever ',
+      { blank: 'alchemist' },
+      ', Ghoulia solved a ',
+      { blank: 'cryptic' },
+      ' ',
+      { blank: 'chronicle' },
+      ' to stop a potion ',
+      { blank: 'catastrophe' },
+      '! Operetta played a ',
+      { blank: 'symphony' },
+      ' in lively ',
+      { blank: 'rhythm' },
+      ' during the moonflower ',
+      { blank: 'metamorphosis' },
+      '!'
+    ]
+  },
+  16: {
+    level: 16,
+    title: '🗿 Level 16 Story: Midnight Masquerade in Scaris',
+    segments: [
+      'A winged ',
+      { blank: 'silhouette' },
+      ' crossed the ',
+      { blank: 'picturesque' },
+      ' rooftop above the ',
+      { blank: 'reservoir' },
+      '! Full of ',
+      { blank: 'mystique' },
+      ' and ',
+      { blank: 'intrigue' },
+      ', Twyla stepped out of shadow ',
+      { blank: 'camouflage' },
+      ' to join the grand ',
+      { blank: 'masquerade' },
+      '!'
+    ]
+  },
+  17: {
+    level: 17,
+    title: '🌑 Level 17 Story: Oath Under the Crescent Moon',
+    segments: [
+      'On a crisp ',
+      { blank: 'autumn' },
+      ' night beneath the ',
+      { blank: 'crescent' },
+      ' moon, Cleo raised her ',
+      { blank: 'sovereign' },
+      ' scepter. A ',
+      { blank: 'subtle' },
+      ' clue began to ',
+      { blank: 'fascinate' },
+      ' the ghouls as they made a ',
+      { blank: 'solemn' },
+      ' pact!'
+    ]
+  },
+  18: {
+    level: 18,
+    title: '🌩️ Level 18 Story: Once in a Millennium',
+    segments: [
+      'Once every ',
+      { blank: 'millennium' },
+      ', sparks ',
+      { blank: 'illuminate' },
+      ' the hall to ',
+      { blank: 'accommodate' },
+      ' every ',
+      { blank: 'immortal' },
+      ' guest! A friendly ',
+      { blank: 'apparition' },
+      ' served ',
+      { blank: 'irresistible' },
+      ' treats during the rare ',
+      { blank: 'occurrence' },
+      '!'
+    ]
+  },
+  19: {
+    level: 19,
+    title: '🏛️ Level 19 Story: Secrets of the Arcane Sanctuary',
+    segments: [
+      'Through ',
+      { blank: 'labyrinthine' },
+      ' halls, a ',
+      { blank: 'clandestine' },
+      ' group entered the old ',
+      { blank: 'apothecary' },
+      '. ',
+      { blank: 'incandescent' },
+      ' lanterns banished the ',
+      { blank: 'malevolent' },
+      ' gloom while chimes began to ',
+      { blank: 'reverberate' },
+      '!'
+    ]
+  },
+  20: {
+    level: 20,
+    title: '💎 Level 20 Story: Supreme Fang Championship',
+    segments: [
+      'An ',
+      { blank: 'electromagnetic' },
+      ' prism spun a ',
+      { blank: 'kaleidoscope' },
+      ' of ',
+      { blank: 'bioluminescent' },
+      ' color and ',
+      { blank: 'phantasmagoria' },
+      '! Missing Draculaura perform her ',
+      { blank: 'transfiguration' },
+      ' would be ',
+      { blank: 'unconscionable' },
+      ', as every ghoul cheered each joyful ',
+      { blank: 'idiosyncrasy' },
+      '!'
+    ]
   }
 };
 
@@ -1158,7 +1982,9 @@ const PURE_PHONEME_CHUNK_MAP = {
   u: 'short_u',
   oo: 'long_oo',
   ow: 'au',
-  ou: 'au'
+  ou: 'au',
+  oi: 'oy',
+  oy: 'oy'
 };
 
 const SPOKEN_CHUNK_TTS_MAP = {
@@ -1168,6 +1994,11 @@ const SPOKEN_CHUNK_TTS_MAP = {
   ee: 'ee',
   ea: 'ee',
   oa: 'oh',
+  oe: 'oh',
+  aw: 'aw',
+  au: 'aw',
+  ew: 'oo',
+  ue: 'oo',
   ar: 'are',
   or: 'or',
   er: 'err',
@@ -1192,9 +2023,9 @@ export function autoSplitWordIntoPhonicGroups(rawWord) {
 
   // Short 1-syllable words (3–6 chars): split into onset + vowel-team/vowel + coda
   const lower = word.toLowerCase();
-  if (word.length <= 6 && !/[aeiouy].*[aeiouy]/.test(lower.replace(/(?:igh|ai|ay|ee|ea|oa|oo|ou|ow|ar|or|er|ir|ur|e$)/g, 'V'))) {
+  if (word.length <= 6 && !/[aeiouy].*[aeiouy]/.test(lower.replace(/(?:igh|ai|ay|ee|ea|oa|oe|oo|ou|ow|oi|oy|aw|au|ew|ue|ar|or|er|ir|ur|e$)/g, 'V'))) {
     const m = lower.match(
-      /^(tch|sch|shr|spl|spr|str|thr|ch|sh|th|ph|wh|kn|wr|gh|qu|bl|br|cl|cr|dr|fl|fr|gl|gr|pl|pr|sc|sk|sl|sm|sn|sp|st|sw|tr|[bcdfghjklmnpqrstvwxz])?(igh|ai|ay|ee|ea|oa|oo|ou|ow|ar|or|er|ir|ur|[aeiouy])([bcdfghjklmnpqrstvwxz]*)$/
+      /^(tch|sch|shr|spl|spr|str|thr|ch|sh|th|ph|wh|kn|wr|gh|qu|bl|br|cl|cr|dr|fl|fr|gl|gr|pl|pr|sc|sk|sl|sm|sn|sp|st|sw|tr|[bcdfghjklmnpqrstvwxz])?(igh|ai|ay|ee|ea|oa|oe|oo|ou|ow|oi|oy|aw|au|ew|ue|ar|or|er|ir|ur|[aeiouy])([bcdfghjklmnpqrstvwxz]*)$/
     );
     if (m) {
       // Keep silent-e attached to rime (e.g., c + ape)
@@ -1292,7 +2123,7 @@ export function buildCustomPhonicCard({
     throw new Error('Please enter a word with at least 2 letters (A–Z).');
   }
 
-  const normalizedLevel = Math.min(10, Math.max(1, Number(level) || 5));
+  const normalizedLevel = Math.min(MAX_LEVEL, Math.max(1, Number(level) || 5));
 
   let splitChunks = [];
   if (customSplit && String(customSplit).trim()) {
